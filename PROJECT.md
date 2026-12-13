@@ -98,6 +98,7 @@ All UI is built in code by client scripts under `src/client/`; nothing is author
 - Cards: face, inspect in 3D, in hand, pack reveal (`CardFace`, `CardInspect`, `CardInHand`, `PullStage`, `PullReveal`).
 
 ## Technical notes
+- Visual pass plan (2026-12-13, inferred). Keep `Hex.build(origin)` and all solid surfaces in the server map. Give the broken vault a focal point, frame the lanes and tune the local light in `Outpost.client`. Keep all decoration out of physics and queries. Use `Guns.ModelFinish.apply(model, kind)` on the existing textured meshes and preserve the rig, UVs and backups. Refine the soldier's stride in `LegCycle` and `RemotePoses`. Keep effects client-side and budgeted. Check the combined result in Studio, including travel, respawn and cleanup, then run the suite and build a place.
 - Source of truth is this repo, synced to Studio by Rojo (`default.project.json`, port 34872). **Never edit scripts in Studio, and never export Studio scripts into `src/`.** Models, lighting and `StarterCharacter` live only in the group's place.
 - Layout: `src/shared/{CardCore,Movement,Guns}` -> ReplicatedStorage; `src/server` -> `ServerScriptService.CardCoreServer`; `src/client` -> `StarterPlayerScripts.CardCoreClient`; `src/character/Health.server.luau`.
 - Pattern: rules are pure modules in `src/shared`, tested with Lune (`lune run tests/run.luau`); client and server scripts are thin and are compiled, not tested.
@@ -164,3 +165,4 @@ Older decisions are in the specs and git history. Only the ones a new agent must
 | 2026-11-18 | Winning a match (on rounds, not a forfeit) gives 1 Catalyst; the fuse button uses one automatically | Nothing gave Catalysts. A starting number to tune; River can change the source or make using one a choice |
 | 2026-11-18 | Tower rules: a double wipe goes to the tower's owner, the 14 s capture window runs past the clock, the tiebreaker is 60 s | The spec didn't say; starting values in `TowerRules.luau` for River to change |
 | 2026-11-18 | The Yard's lamps are white, not team-coloured | A teal lamp turned the whole half teal-green; the neon strips carry the side colours |
+| 2026-12-13 | Keep Hex's geometry for movement, the soldier rig and the equipment silhouettes during the art pass (inferred) | River wants more detail and better feel. The sketch, animations and baked markings already give the game its identity. |
