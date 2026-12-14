@@ -539,16 +539,18 @@ local function tube(g, position: Vector3, length: number, along: string, color: 
 end
 
 -- A console you use to travel. Returns its prompt.
-local function terminal(g, base: Vector3, facing: Vector3, text: string): ProximityPrompt
+local function terminal(g, base: Vector3, facing: Vector3, text: string, showSign: boolean?): ProximityPrompt
 	local look = face(base + v(0, 2, 0), facing)
 	local console = g:block(Vector3.new(2.4, 4, 2), look * CFrame.new(0, 0, 0.3), Palette.DeepNavy, M.Metal)
-	g:sign(look * CFrame.new(0, 1, -0.75), 1.8, 0.9, {
-		text = text,
-		color = Palette.Bone,
-		fill = Palette.DeepNavy,
-		back = Palette.DeepNavy,
-		light = Palette.Bone,
-	})
+	if showSign ~= false then
+		g:sign(look * CFrame.new(0, 1, -0.75), 1.8, 0.9, {
+			text = text,
+			color = Palette.Bone,
+			fill = Palette.DeepNavy,
+			back = Palette.DeepNavy,
+			light = Palette.Bone,
+		})
+	end
 	g:neon(Vector3.new(1.9, 0.08, 0.1), look * CFrame.new(0, 0.3, -0.82), Palette.DataCyan)
 	return g:prompt(console, text, "Travel", 0.4)
 end
@@ -1119,9 +1121,9 @@ function Relay.build(origin: CFrame)
 end
 
 -- A console in another room that leads to the map.
-function Relay.buildTerminal(parent: Instance, base: Vector3, facing: Vector3, text: string?): ProximityPrompt
+function Relay.buildTerminal(parent: Instance, base: Vector3, facing: Vector3, text: string?, showSign: boolean?): ProximityPrompt
 	local kit = Kit.new(parent, CFrame.identity, SEED)
-	return terminal(kit, base, facing, text or "RELAY 1V1")
+	return terminal(kit, base, facing, text or "RELAY 1V1", showSign)
 end
 
 return Relay

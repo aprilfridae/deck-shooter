@@ -71,6 +71,9 @@ environment = {
 		return load(rawget(target, "name"))
 	end,
 	Instance = Instance,
+	PhysicalProperties = { new = function()
+		return roblox.PhysicalProperties.new(0.7, 0.2, 0.5, 1, 1)
+	end },
 	Enum = roblox.Enum,
 	Vector3 = Vector3,
 	Vector2 = roblox.Vector2,

@@ -18,6 +18,7 @@ local OUTPUT = "build/SplitDeck.rbxl"
 
 -- Every instance default.project.json syncs, as service and path below it.
 local CODE = {
+	{ "MaterialService", { "MeridianFinishes" } },
 	{ "ReplicatedStorage", { "CardCore" } },
 	{ "ReplicatedStorage", { "Movement" } },
 	{ "ReplicatedStorage", { "Guns" } },

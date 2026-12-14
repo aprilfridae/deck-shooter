@@ -2,6 +2,101 @@
   "name": "DeckShooter",
   "tree": {
     "$className": "DataModel",
+    "MaterialService": {
+      "$className": "MaterialService",
+      "$ignoreUnknownInstances": true,
+      "MeridianFinishes": {
+        "$className": "Folder",
+        "SD_Road": {
+          "$className": "MaterialVariant",
+          "$properties": {
+            "BaseMaterial": "Asphalt",
+            "StudsPerTile": 12,
+            "ColorMap": "rbxassetid://103261776520295",
+            "MetalnessMap": "rbxassetid://90194738031914",
+            "NormalMap": "rbxassetid://114632130143939",
+            "RoughnessMap": "rbxassetid://106673205713571"
+          }
+        },
+        "SD_Station": {
+          "$className": "MaterialVariant",
+          "$properties": {
+            "BaseMaterial": "Concrete",
+            "StudsPerTile": 16,
+            "ColorMap": "rbxassetid://77904183882673",
+            "MetalnessMap": "rbxassetid://78857964481912",
+            "NormalMap": "rbxassetid://81910337419233",
+            "RoughnessMap": "rbxassetid://113806711436629"
+          }
+        },
+        "SD_Form": {
+          "$className": "MaterialVariant",
+          "$properties": {
+            "BaseMaterial": "Concrete",
+            "StudsPerTile": 12,
+            "ColorMap": "rbxassetid://94236725900741",
+            "MetalnessMap": "rbxassetid://102191956022768",
+            "NormalMap": "rbxassetid://94666618075201",
+            "RoughnessMap": "rbxassetid://79533250009675"
+          }
+        },
+        "SD_Fine": {
+          "$className": "MaterialVariant",
+          "$properties": {
+            "BaseMaterial": "Concrete",
+            "StudsPerTile": 12,
+            "ColorMap": "rbxassetid://133011951166508",
+            "MetalnessMap": "rbxassetid://72660621845629",
+            "NormalMap": "rbxassetid://89305603736121",
+            "RoughnessMap": "rbxassetid://116181202113719"
+          }
+        },
+        "SD_Cast": {
+          "$className": "MaterialVariant",
+          "$properties": {
+            "BaseMaterial": "Concrete",
+            "StudsPerTile": 14,
+            "ColorMap": "rbxassetid://112180984039003",
+            "MetalnessMap": "rbxassetid://86784403838310",
+            "NormalMap": "rbxassetid://111340796982155",
+            "RoughnessMap": "rbxassetid://115218995223931"
+          }
+        },
+        "SD_Steel": {
+          "$className": "MaterialVariant",
+          "$properties": {
+            "BaseMaterial": "Metal",
+            "StudsPerTile": 8,
+            "ColorMap": "rbxassetid://135431709542112",
+            "MetalnessMap": "rbxassetid://125997058798391",
+            "NormalMap": "rbxassetid://77152470388413",
+            "RoughnessMap": "rbxassetid://72982020987431"
+          }
+        },
+        "SD_Brushed": {
+          "$className": "MaterialVariant",
+          "$properties": {
+            "BaseMaterial": "Metal",
+            "StudsPerTile": 8,
+            "ColorMap": "rbxassetid://86467650452248",
+            "MetalnessMap": "rbxassetid://79453272051278",
+            "NormalMap": "rbxassetid://87036211247923",
+            "RoughnessMap": "rbxassetid://89671789920718"
+          }
+        },
+        "SD_Oxide": {
+          "$className": "MaterialVariant",
+          "$properties": {
+            "BaseMaterial": "Metal",
+            "StudsPerTile": 9,
+            "ColorMap": "rbxassetid://83150782560800",
+            "MetalnessMap": "rbxassetid://119430755646763",
+            "NormalMap": "rbxassetid://123933902011355",
+            "RoughnessMap": "rbxassetid://79762322963767"
+          }
+        }
+      }
+    },
     "ReplicatedStorage": {
       "CardCore": { "$path": "src/shared/CardCore" },
       "Movement": { "$path": "src/shared/Movement" },

@@ -16,14 +16,14 @@ A 184 by 104 stud plaza has continuous 39-stud perimeter walls for wall jumps. T
 ## Look
 
 - **Concrete:** the floor is one damp pour; walls, ring, cover and ramps are weathered concrete with grime and water streaks (`Kit:dirty`). Rusted bar ends poke out of walls and bleed stains down them.
-- **Side colours:** orange for one side and teal for the other (River, 2026-11-10: no green; every map keeps a teal and orange look), as thin lit strips on the ring and cover and as emergency lamps on the walls (three a side).
+- **Side colours:** orange for one side and teal for the other (River, 2026-11-10: no green; every map keeps a teal and orange look), as weathered paint on the ring and cover. The wall lamps use warm practical light.
 - **Dressing:** each side has a heavy analog control desk and three rusted crates in the dead corner on the spawn's left; these are solid. Dead CRT monitors lie in heaps: about half are smashed, and the intact ones still scroll code (the Outpost's screen script), some casting a small stuttering glow. Thick cables snake across the floor in slack bends, some ending in a coil, and hang slack along the walls; River wants no straight or taut cables. You walk and shoot through all of those, so the lanes are unchanged.
 - **Skyline.** See `tools/city/hex_district.py` and `collapse.py`. Shuttered storefronts, occupied windows, damaged apartment floors, roof tanks and the severed Line 08 viaduct frame the street. These surfaces do not collide or participate in queries.
 - **Flicker:** `OutpostFlicker.client.luau` flickers the lamps subtly and the monitor glow hard (the light's `FlickerDepth` attribute).
 - **Open roof.** The former barrel vault is gone. The warm pool on the dial remains. The shaft above it was removed to keep sightlines to the buildings clear.
 - **Windows are for bullets only (2026-11-11, not tried in Play):** an unseen block fills each ring-wall window (`WindowBlock`, collides but can't be queried), so bodies can't jump into or through them while shots and other rays pass. River was getting stuck inside the walls after they were thickened to 3.5.
-- **Fog and light.** Cool blue-green haze with a warmer central pool, a steady light 39 studs above the floor and a 46-degree cone. The active spawn selects the arena whose lamps flicker, including renamed match copies. On arrival the camera faces along the spawn at a six-degree downward tilt.
-- **Industrial detail.** `HexArchitecture` supplies concrete end numbers, window trim, landing paint and the floor dial. The map owns its cable attachments. The district loader follows the actual spawn to find match copies.
+- **Fog and light.** Late daylight with light haze and no scene bloom with a warmer central pool, a steady light 39 studs above the floor and a 46-degree cone. The active spawn selects the arena whose lamps flicker, including renamed match copies. On arrival the camera faces along the spawn at a six-degree downward tilt.
+- **Industrial detail.** `HexArchitecture` supplies window trim, landing paint and the floor dial. There are no wall numbers, signs or luminous strips. MeridianFinishes supplies the cracked road, cast concrete and weathered steel. The map owns its cable attachments. The district loader follows the actual spawn to find match copies.
 
 Arena dimensions live at the top of `Hex.luau`. See [Blender workflow](../../tools/city/README.md) for the visual layer.
 

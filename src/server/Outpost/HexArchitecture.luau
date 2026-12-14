@@ -19,9 +19,8 @@ local function ceramic(g, frame, size)
 	g:dirty(tile, "wall", 0.73)
 end
 
--- Oversize cast numerals, read looking into the end wall. A single upright
--- identifies 1, the stepped return identifies 2 even through the fog.
-local function endWall(g, at, color, index)
+function Architecture.endWall(g, length, color)
+	local at = cf(-length, 0, 0) * CFrame.Angles(0, math.pi / 2, 0)
 	plate(g, at * cf(0, 46, 0.7), v(34, 43, 1.5), RECESS)
 	for _, s in { -1, 1 } do
 		local pier = at * cf(s * 18, 37, 0)
@@ -37,40 +36,22 @@ local function endWall(g, at, color, index)
 	end
 	plate(g, at * cf(0, 65, 2), v(35, 2.5, 5), IRON)
 	plate(g, at * cf(0, 29, 1.6), v(31, 1.2, 0.5), color)
-	local function stroke(x, y, w, h)
-		ceramic(g, at * cf(x, 46 + y, 1.7), v(w, h, 0.6))
+	-- Vertical heat exchanger fins between two heavy manifolds.
+	for i = -6, 6 do
+		plate(g, at * cf(i * 2.3, 47, 2.1), v(0.65, 28, 1.6), IRON)
 	end
-	for _, s in { -1, 1 } do
-		stroke(-7, s * 10, 11, 3)
-		stroke(-7 + s * 4, 0, 3, 17)
-	end
-	if index == 1 then
-		stroke(7, 0, 3.5, 23)
-		stroke(3.6, 10, 3.3, 3)
-	else
-		for row = -1, 1 do
-			stroke(7, row * 10, 11, 3)
-		end
-		stroke(11, 5, 3, 7)
-		stroke(3, -5, 3, 7)
+	for _, y in { 33, 61 } do
+		plate(g, at * cf(0, y, 2.5), v(32, 1.6, 2.2), ZINC)
 	end
 end
 
-function Architecture.endWall(g, length, color, index)
-	endWall(g, cf(-length, 0, 0) * CFrame.Angles(0, math.pi / 2, 0), color, index)
-end
-
-function Architecture.cover(g, x, half, height, color, index)
+function Architecture.cover(g, x, half, height, color)
 	for _, s in { -1, 1 } do
 		local face = cf(-x + s, 0, 0) * CFrame.Angles(0, s * math.pi / 2, 0)
 		plate(g, face * cf(0, 1, 0.04), v(half * 2, 2, 0.1), IRON)
 		plate(g, face * cf(0, height - 1, 0.04), v(half * 2, 1, 0.1), IRON)
-		plate(g, face * cf(0, 6.4, 0.04), v(14, 4.2, 0.1), ZINC)
-		g:sign(face * cf(0, 6.4, 0.12) * CFrame.Angles(0, math.pi, 0), 13.6, 3.8, {
-			text = "HEX   /   0" .. index, style = "Title", color = ENAMEL, back = RECESS, scale = 0.59,
-		})
-		for i = -3, 3 do
-			plate(g, face * cf(i * 1.6, 3.3, 0.04) * CFrame.Angles(0, 0, -0.45), v(0.82, 1.1, 0.1), color)
+		for row = 1, 6 do
+			plate(g, face * cf(0, 2 + row * 1.25, 0.04), v(half * 2 - 6, 0.26, 0.12), IRON)
 		end
 		for _, side in { -1, 1 } do
 			local post = face * cf(side * (half - 1.6), 0, 0)

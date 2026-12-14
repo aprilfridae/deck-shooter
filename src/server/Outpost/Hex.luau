@@ -7,6 +7,7 @@
 local CollectionService = game:GetService("CollectionService")
 
 local Kit = require(script.Parent.Kit)
+local Materials = require(script.Parent.MeridianMaterials)
 local Architecture = require(script.Parent.HexArchitecture)
 local Relay = require(script.Parent.Relay)
 
@@ -347,8 +348,8 @@ function Hex.build(origin: CFrame)
 		local kit = Kit.new(sideFolder, origin * CFrame.Angles(0, (index - 1) * math.pi, 0), SEED + index)
 		walls(kit:group("Walls"), color, index)
 		local trim = Kit.new(sideFolder, kit.origin, SEED + 20 + index):group("Architecture")
-		Architecture.endWall(trim, HALF_LONG, stripColor(color), index)
-		Architecture.cover(trim, COVER_X, COVER_HALF, COVER_HEIGHT, color, index)
+		Architecture.endWall(trim, HALF_LONG, stripColor(color))
+		Architecture.cover(trim, COVER_X, COVER_HALF, COVER_HEIGHT, color)
 		Architecture.ramp(trim, RAMP_FOOT, RAMP_TOP, RAMP_HEIGHT, HALF_WIDE - RAMP_WIDE, HALF_WIDE, DECK_LENGTH, color)
 		local ring = kit:group("Ring")
 		-- Three of the six: the one facing this spawn's side wall and the two angled toward this spawn.
@@ -360,9 +361,10 @@ function Hex.build(origin: CFrame)
 		dressing(kit:group("Dressing"), color)
 		table.insert(spawns, makeSpawn(kit))
 		local console = kit:point(v(-HALF_LONG + 1.5, 0, -12))
-		table.insert(terminals, Relay.buildTerminal(sideFolder, console, kit:frame(CFrame.new()).RightVector, "OUTPOST"))
+		table.insert(terminals, Relay.buildTerminal(sideFolder, console, kit:frame(CFrame.new()).RightVector, "OUTPOST", false))
 	end
 	Architecture.layout(paint, SIDES)
+	Materials.dress(folder, false)
 	folder.Parent = workspace
 	return { folder = folder, spawns = spawns, terminals = terminals }
 end

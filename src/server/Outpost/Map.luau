@@ -9,6 +9,7 @@ local OutpostAssets = require(Guns:WaitForChild("OutpostAssets"))
 local Palette = require(Guns:WaitForChild("Palette"))
 local Gable = require(script.Parent.Gable)
 local Kit = require(script.Parent.Kit)
+local Materials = require(script.Parent.MeridianMaterials)
 local OutpostScale = require(script.Parent.OutpostScale)
 local Wired = require(script.Parent.Wired)
 
@@ -389,22 +390,10 @@ local function sideHall(kit, name: string, turn: CFrame?)
 	end
 end
 
--- Navy with Bone text is the only look a sign has.
-local function signLook(text: string, vertical: boolean?): any
-	return {
-		text = text,
-		color = Palette.Bone,
-		fill = Palette.DeepNavy,
-		back = Palette.DeepNavy,
-		light = Palette.Bone,
-		vertical = vertical,
-	}
-end
-
 -- A market stall knocked together inside the hall: a scaffold frame, corrugated walls, a ragged
 -- awning, junk on the roof and cables running off to the walls. It backs onto z = back, opens
 -- towards open (1 or -1) and returns its counter.
-local function stall(g, back: number, open: number, depth: number, name: string, blade: string): BasePart
+local function stall(g, back: number, open: number, depth: number): BasePart
 	local function z(along: number): number
 		return back + open * along
 	end
@@ -434,16 +423,18 @@ local function stall(g, back: number, open: number, depth: number, name: string,
 		bar(v(side * 9.8, DECK + 5.5, z(1)), v(side * 9.8, DECK + 11, z(depth - 1)), 0.25)
 	end
 
-	-- The roof, with the sign across a fascia at its front.
+	-- Folded steel ribs stiffen the roof fascia.
 	g:dirty(span("steel", -10, 11, 0, 10, 11.6, depth + 0.4), "block", 0.45)
 	g:dirty(span("steel", -10, 11.6, depth, 10, 15.4, depth + 0.4), "block")
-	local toHall = v(0, 0, open)
-	g:sign(facing(v(0, DECK + 13.5, z(depth + 0.45)), toHall), 18, 3, signLook(name))
+	for x = -9, 9, 1.5 do
+		Kit.decor(g:block(v(0.22, 3.8, 0.24), CFrame.new(x, DECK + 13.5, z(depth + 0.5)), SEAM, M.Metal))
+	end
 
-	-- A short sign hung off the corner, on a bracket, reads from down the hall.
-	span("steel", -11.2, 12.4, depth - 0.2, -9.6, 12.7, depth + 0.1)
-	span("steel", -11.2, 3.6, depth - 0.2, -9.6, 3.9, depth + 0.1)
-	g:sign(facing(v(-11.8, DECK + 8.1, z(depth)), toHall), 1.6, 9.2, signLook(blade, true))
+	-- Keep the original corner collision and seeded surface draws without visible brackets.
+	for _, y in { 12.4, 3.6 } do
+		local corner = span("steel", -11.2, y, depth - 0.2, -9.6, y + 0.3, depth + 0.1)
+		corner.Transparency = 1
+	end
 
 	-- The awning, in strips that don't quite agree, so it looks like tarp and not a plank.
 	local strips = 6
@@ -506,18 +497,11 @@ local function stall(g, back: number, open: number, depth: number, name: string,
 	return counter
 end
 
--- The matchmaking booth against the main hall's south wall, opposite the Market. Its back wall
--- holds three screens.
+-- The matchmaking booth against the main hall's south wall, opposite the Market.
 local function matchmakingBooth(kit)
 	local g = kit:group("MatchmakingBooth")
 	g.noNeon = true
-	local counter = stall(g, 16, 1, 10, "MATCHMAKING", "PLAY")
-	for _, x in { -5, 0, 5 } do
-		Kit.decor(g:block(v(4, 3, 0.2), CFrame.new(x, DECK + 7, 17.65), Palette.DeepNavy, M.SmoothPlastic))
-		for line, width in { 3, 2.2, 2.7 } do
-			g:neon(v(width, 0.12, 0.05), CFrame.new(x - (3 - width) / 2, DECK + 7.7 - line * 0.5 + 0.2, 17.78), Palette.Bone)
-		end
-	end
+	local counter = stall(g, 16, 1, 10)
 	return g:prompt(counter, "MATCHMAKING", "Soon")
 end
 
@@ -585,7 +569,7 @@ local function hallInside(kit)
 
 	-- The Market stall at the far end, with shelves of blank cards.
 	g.noNeon = true
-	local counter = stall(g, 116, -1, 12, "MARKET", "CARDS")
+	local counter = stall(g, 116, -1, 12)
 	g.noNeon = nil
 	local cardColors = { Palette.Bone, Palette.DeepNavy }
 	for row, height in { 3.5, 6.5, 9 } do
@@ -721,6 +705,7 @@ function Map.build(origin: CFrame)
 	local testRoomDoor = rangeCorridor(kit)
 	kit:finish(folder)
 
+	Materials.dress(folder, true)
 	folder.Parent = workspace
 	return {
 		folder = folder,

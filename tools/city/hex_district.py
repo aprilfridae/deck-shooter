@@ -16,10 +16,7 @@ def build(b):
             return (x+c*u-s*d,y+s*u+c*d,z)
         def panel(u,d,z,w,t,h,mat,tilt=0):
             box(at(u,d,z),(w,t,h),mat,rz=angle,ry=tilt)
-        def label(u,d,z,w,h,text,mat):
-            panel(u,d,z,w,.21,h,'dark')
-            b.sign(at(u,d-.137,z),w*.88,h*.68,text,mat,angle)
-        return at,panel,label
+        return at,panel
 
     b.group='01  Drowned financial district'
     # Different elevations, setbacks and profiles break the horizon.
@@ -30,7 +27,7 @@ def build(b):
         w=rand(24,52)
         h=rand(85,228)
         if i in (2,14,24,34): h+=86
-        at,p,l=wall(x,y,a-m.pi/2)
+        at,p=wall(x,y,a-m.pi/2)
         p(0,17,h/2,w,34,h,pick(['metal','soot','concrete','blue']))
         p(-.31*w,-2,h*.48,w*.28,5,h*.96,'dark')
         p(.15*w,-.6,h*.48,w*.52,1.5,h*.92,'glass')
@@ -46,7 +43,7 @@ def build(b):
             p(-6,8,h+28,1,1,1,'amber')
     b.group='02  Hospital spire and ruined lift core'
     for sign in (-1,1):
-        at,p,l=wall(sign*129,sign*18,-sign*m.pi/2)
+        at,p=wall(sign*129,sign*18,-sign*m.pi/2)
         hue='teal' if sign==1 else 'amber'
         p(-13,16,82,16,37,164,'soot')
         p(-14,-3,89,9,2,145,'glass')
@@ -74,7 +71,7 @@ def build(b):
         is_end=side%2
         depth=92 if is_end else 52
         span=104 if is_end else 184
-        at,p,label=wall(-m.sin(angle)*depth,m.cos(angle)*depth,angle)
+        at,p=wall(-m.sin(angle)*depth,m.cos(angle)*depth,angle)
         n=3 if is_end else 5
         width=span/n
         for j in range(n):
@@ -164,15 +161,13 @@ def build(b):
             for col in range(-2,3):
                 p(u+col*6.3,-.94,30,.7,1.3,9.6,'limestone')
             p(u,-1.1,26,width-3,2.5,.56,'chrome')
-            if j%2==0:
-                title=['PORT AUTHORITY','CIVIC HOTEL','NORTH LINE','MIRA CLINIC','UNION BANK','TRANSFER','EAST MARKET','POST OFFICE'][(side*3+j)%8]
-                for mount in (-8,8):
-                    p(u+mount,-.53,22.6,.68,1.26,4.7,'metal')
-                label(u,-1.18,22.6,width-6,4.2,title,'lit' if j==2 else 'white')
+            # Alternate window transoms with paired banks of ventilation slats.
+            if j%2:
+                p(u,-.83,31.7,width-4,.28,.34,trim)
             else:
-                for mount in (-11,-1):
-                    p(u+mount,-1.38,30,.57,1.53,6.4,'metal')
-                label(u-6,-2.12,30,15,6.6,'AUX   0'+str(side+1),hue)
+                for dx in (-9,9):
+                    for row in range(4):
+                        p(u+dx,-.14,21.5+row*.65,5.6,.42,.33,'metal')
             for z in (36.6,38):
                 rod(at(u-width*.49,-1,z),at(u+width*.49,-1,z),.36,'rust')
             # Rainwater leader with dislocated elbow.
@@ -238,7 +233,8 @@ def rail(b):
                     p((x+dx+j*1.12,y+side*.45,41),(2.08,.12,8),'tile')
                     p((x+dx+j*1.12,y+side*.53,42),(1.57,.09,3.5),'dark')
                 r((x+dx,24.88,35.77),(x+dx,35.12,35.77),.87,'cable')
-        b.sign((x,25,39.5),12,.96,'08   MERIDIAN','blue')
+            for z in (39.2,39.65):
+                p((x,y,z),(18.6,.23,.14),'chrome')
     p((24.1,30,42),(.33,8.5,4.8),'glass')
     for y in (26.6,33.4): p((24.15,y,38.4),(.38,1.42,.77),'amber')
     for x in range(-95,39,22):
@@ -256,7 +252,8 @@ def ground(b,wall,rng):
         p((sign*50,sign*26.94,10),(13.85,.15,1.16),'ochre')
         for x in (44,56):
             p((sign*x,sign*26.88,6.87),(.54,.33,13.73),'dark')
-        b.sign((sign*50,sign*26.82,6.6),9.5,1.63,'UPLINK','white',0 if sign==1 else m.pi)
+        for z in (5.8,6.25,6.7):
+            p((sign*50,sign*26.93,z),(10,.18,.19),'dark')
         for y in (-20,20):
             p((sign*66,y,.012),(48,.53,.036),'paint')
             p((sign*66,y+1,.012),(48,.17,.034),'white')
@@ -274,28 +271,25 @@ def ground(b,wall,rng):
             if x*y<=0: p((x,y,s*.13),(s,s*.68,s*.32),rng.choice(['limestone','concrete','brick']),rz=rng.random()*6,ry=rng.random()*.24)
     for k in range(6):
         a=m.radians(30+60*k)
-        at,face,label=wall(32*m.cos(a),32*m.sin(a),a-m.pi/2)
-        hue='teal' if k in (0,1,5) else 'amber'
+        _,face=wall(32*m.cos(a),32*m.sin(a),a-m.pi/2)
         for d in (-1,1):
             face(0,1.87*d,2,27,.17,.66,'tile')
             for i in range(-2,3):
                 face(i*5,1.91*d,2,.08,.2,.72,'dark')
-        label(0,-1.84,12.3,12,2.9,['CENTRAL','LINE 08','WEST QUAY','CIVIC','SOUTH','EAST QUAY'][k],'white')
+            for u in (-9,9):
+                face(u,1.76*d,11.2,.36,.2,7.5,'metal')
     b.group='06  Route proxies // Blender preview only'
     b.export=False
     p((0,0,-.51),(188,108,1.02),'tar')
     for s in (-1,1):
         p((0,s*53,19.5),(184,2,39),'concrete')
         p((s*93,0,19.5),(2,108,39),'concrete')
-        p((s*91.4,0,46),(1.5,34,43),'dark')
-        p((s*90.49,0,29),(.44,31,1),'teal' if s==1 else 'amber')
-        b.sign((s*90.4,0,46),28,25,'02' if s==1 else '01','limestone',-s*m.pi/2)
         p((s*52,0,6.25),(2,28,12.5),'soot')
         p((s*50,s*39.5,7),(14,25,14),'concrete')
         p((s*67.5,s*39.5,6.8),(25.24,25,.4),'soot',ry=s*m.atan2(14,21))
     for k in range(6):
         a=m.radians(30+60*k)
-        at,face,label=wall(32*m.cos(a),32*m.sin(a),a-m.pi/2)
+        _,face=wall(32*m.cos(a),32*m.sin(a),a-m.pi/2)
         face(0,0,1.9,29,3.5,3.8,'soot')
         face(0,0,11.2,29,3.5,7.6,'concrete')
         for u in (-12.625,0,12.625): face(u,0,5.6,7.5 if not u else 3.75,3.5,3.6,'soot')

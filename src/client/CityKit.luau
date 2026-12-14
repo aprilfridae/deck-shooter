@@ -1,24 +1,29 @@
 -- Local scenery compiled from Blender. No instances enter the server's collision model.
 local CityKit = {}
 
-local function lettering(part, text, color)
-	part.Transparency = 1
-	part.CastShadow = false
-	local gui = Instance.new("SurfaceGui")
-	gui.Face = Enum.NormalId.Back
-	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	gui.PixelsPerStud = 24
-	gui.LightInfluence = 0.25
-	gui.MaxDistance = 215
-	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromScale(1, 1)
-	label.Font = Enum.Font.GothamBold
-	label.BackgroundTransparency = 1
-	label.TextScaled = true
-	label.TextColor3 = color
-	label.Text = text:gsub("_", " ")
-	label.Parent = gui
-	gui.Parent = part
+local profiles = {
+	teal = "SD_Steel", amber = "SD_Steel",
+	concrete = "SD_Form", soot = "SD_Form", metal = "SD_Steel", blue = "SD_Steel",
+	chrome = "SD_Brushed", white = "SD_Brushed", ceramic = "SD_Brushed",
+	ochre = "SD_Oxide", dark = "SD_Steel", tar = "SD_Road",
+}
+
+-- Variance follows the authored coordinates, so rotated match copies keep their wear.
+local function finish(p, material, position)
+	local seed = math.abs(position.X * 1.23 + position.Z * 5.79 + position.Y * 4.61) % 1
+	local profile = profiles[material]
+	if profile then
+		if position.Magnitude < 155 then
+			p.MaterialVariant = profile
+			local lift = if material == "concrete" or material == "soot" then 0.31 else 0.12
+			p.Color = p.Color:Lerp(Color3.new(1, 1, 1), lift * (0.56 + seed * 0.65))
+		end
+	elseif material == "glass" then
+		p.Reflectance = 0.085 + seed * 0.12
+		p.Color = p.Color:Lerp(Color3.fromRGB(137, 164, 172), seed * 0.29)
+	elseif material == "water" then
+		p.Reflectance = 0.16
+	end
 end
 
 function CityKit.part(materials, line, origin)
@@ -40,13 +45,9 @@ function CityKit.part(materials, line, origin)
 	p.CFrame = origin * frame
 	p.Color, p.Material = style[1], style[2]
 	p.CastShadow = math.min(p.Size.X, p.Size.Y, p.Size.Z) > 0.33 and position.Magnitude < 160
-	if material == "glass" or material == "water" then
-		p.Reflectance = 0.16
-	end
+	finish(p, material, position)
 	if shape == "C" then
 		p.Shape = Enum.PartType.Cylinder
-	elseif shape:sub(1, 1) == "T" then
-		lettering(p, shape:sub(2), style[1])
 	end
 	return p
 end
