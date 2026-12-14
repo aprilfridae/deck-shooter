@@ -95,6 +95,27 @@
             "RoughnessMap": "rbxassetid://89671789920718"
           }
         },
+        "SD_RunnerPaint": {
+          "$className": "MaterialVariant",
+          "$properties": {
+            "BaseMaterial": "Metal",
+            "StudsPerTile": 0.17,
+            "MetalnessMap": "rbxassetid://79453272051278",
+            "NormalMap": "rbxassetid://87036211247923",
+            "RoughnessMap": "rbxassetid://89671789920718"
+          }
+        },
+        "SD_RunnerGrain": {
+          "$className": "MaterialVariant",
+          "$properties": {
+            "BaseMaterial": "Metal",
+            "StudsPerTile": 0.065,
+            "ColorMap": "rbxassetid://89671789920718",
+            "MetalnessMap": "rbxassetid://79453272051278",
+            "NormalMap": "rbxassetid://87036211247923",
+            "RoughnessMap": "rbxassetid://89671789920718"
+          }
+        },
         "SD_Oxide": {
           "$className": "MaterialVariant",
           "$properties": {
