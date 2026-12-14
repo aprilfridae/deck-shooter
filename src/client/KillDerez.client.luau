@@ -412,8 +412,6 @@ local function hideRest(derez: Derez)
 			if item.Transparency < 1 and item.Name ~= "HumanoidRootPart" then
 				item.Transparency = 1
 			end
-		elseif item:IsA("SurfaceGui") and item.Name == "Edition" then
-			item.Enabled = false
 		elseif item:IsA("Decal") then
 			item.Transparency = 1
 		end

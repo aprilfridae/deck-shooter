@@ -1,5 +1,4 @@
 -- The first-person arms: the soldier's own arms and jointed hands, placed part by part from SoldierPose.
-local BodyStyle = require(game:GetService("ReplicatedStorage"):WaitForChild("Guns"):WaitForChild("BodyStyle"))
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ArmClips = require(ReplicatedStorage.Guns.ArmClips)
@@ -39,7 +38,7 @@ local function partOf(meshName: string): string
 	return string.match(meshName, "^[^_]+") or meshName
 end
 
-local function makeRig(lit: boolean?): any
+local function makeRig(): any
 	local folder = ReplicatedStorage:FindFirstChild("GunModels")
 	local source = folder and folder:FindFirstChild("SoldierArms")
 	if not source then
@@ -60,15 +59,6 @@ local function makeRig(lit: boolean?): any
 			table.insert(groups, partOf(mesh.Name))
 			table.insert(offsets, CFrame.new(table.unpack(rest)):ToObjectSpace(mesh.CFrame))
 		end
-	end
-	if lit then
-		local outline = Instance.new("Highlight")
-		outline.OutlineColor = BodyStyle.glow
-		outline.FillColor = BodyStyle.glow
-		outline.FillTransparency = BodyStyle.glowFill
-		outline.OutlineTransparency = BodyStyle.glowEdge
-		outline.DepthMode = BodyStyle.depthMode
-		outline.Parent = model
 	end
 	return {
 		model = model,
@@ -105,7 +95,7 @@ function ViewArms.pose(
 	rightGun: CFrame?,
 	leftGun: CFrame?
 )
-	rig = rig or makeRig(true)
+	rig = rig or makeRig()
 	if rig then
 		local rightPalm = SoldierPose.palm(rightGun or gun, right)
 		local leftPalm = SoldierPose.palm(leftGun or gun, left)
@@ -116,7 +106,7 @@ end
 -- Holds the deck of cards: each palm sits on the frame it's given, relative to the camera, with its fingers in the
 -- shape given.
 function ViewArms.holdCards(right: CFrame, left: CFrame, fingers: { [string]: SoldierPose.Fingers })
-	rig = rig or makeRig(true)
+	rig = rig or makeRig()
 	if rig then
 		rig.parts = SoldierPose.fromPalms(solver, right, left, nil, nil, nil, fingers)
 	end
@@ -129,7 +119,7 @@ function ViewArms.showFrame(
 	palms: { [string]: CFrame }?,
 	fingers: { [string]: { [string]: { Vector3 } } }?
 )
-	rig = rig or makeRig(true)
+	rig = rig or makeRig()
 	if rig then
 		rig.parts = SoldierPose.fromBones(solver, offset, bones, palms, fingers)
 	end
