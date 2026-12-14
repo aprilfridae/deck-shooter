@@ -18,6 +18,25 @@ for name in ("SoldierArms", "M57", "SoldierBody", "Longscope", "EnergyPistol"):
               s.material.node_tree.nodes.get("BakeTarget") for s in o.material_slots)]
     assert meshes, name
     print(name, len(meshes), flush=True)
-    maps = texture_model.bake(meshes, str(out), name, None)
+    # Bake one UV atlas in a single pass. Preserve each mesh's procedural coordinates across the join.
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in meshes:
+        obj.select_set(True)
+        attr = obj.data.attributes.new("BakeLocal", "FLOAT_VECTOR", "POINT")
+        for vertex in obj.data.vertices:
+            attr.data[vertex.index].vector = vertex.co
+        for slot in obj.material_slots:
+            tree = slot.material.node_tree
+            for node in list(tree.nodes):
+                if node.type == "TEX_COORD":
+                    local = tree.nodes.new("ShaderNodeAttribute")
+                    local.attribute_name = "BakeLocal"
+                    for link in list(node.outputs["Object"].links):
+                        tree.links.new(local.outputs["Vector"], link.to_socket)
+                if node.type == "AMBIENT_OCCLUSION":
+                    node.samples = 4
+    bpy.context.view_layer.objects.active = meshes[0]
+    bpy.ops.object.join()
+    maps = texture_model.bake([bpy.context.object], str(out), name, None, samples=2)
     for path in maps.values():
         assert tuple(bpy.data.images.load(path, check_existing=False).size) == (2048, 2048)

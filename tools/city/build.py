@@ -47,10 +47,12 @@ class District:
         self.rows=[]
         self.group='Street'
         self.export=True
+        self.elevation=0
         self.detail=False
         self.mats={k:material(k) for k in palette}
     def add(self,pos,size,mat,rot,shape):
         assert min(size)>.004 and max(size)<2048,(pos,size)
+        pos=(pos[0],pos[1],pos[2]+self.elevation)
         matrix=Matrix.LocRotScale(Vector(pos),rot,Vector(size))
         verts,faces=self.geo[(self.group,mat)]
         i=len(verts)
@@ -101,7 +103,7 @@ class District:
         for key,(color,material_name) in palette.items():
             lines.append('\t\t%s = {Color3.fromRGB(%s), Enum.Material.%s},' % (key,', '.join(map(str,bytes.fromhex(color))),material_name))
         lines+=['\t},','\tgeometry = [[',*self.rows,']],','}']
-        (root/'src/client'/('City'+name+'.luau')).write_text('\n'.join(lines)+'\n',encoding='utf-8')
+        (root/'src/client'/('City'+name+'.luau')).write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')
         print('CITY',name,len(self.rows),'instances',sum(len(v) for v,f in self.geo.values()),'vertices')
 def setup(name):
     scene=bpy.context.scene

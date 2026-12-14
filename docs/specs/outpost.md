@@ -12,7 +12,7 @@ Reference board: River's Pinterest board "the-outpost", downloaded to `H:\outpos
 
 ## Decisions from River
 
-- The clock, stalls and floor markings guide players. There are no signs, mounting boards or neon strips. Keep interaction prompts and working CRTs.
+- Stalls and floor markings guide players. There are no signs, mounting boards or neon strips. Keep interaction prompts and working CRTs.
 - MeridianFinishes in MaterialService supplies concrete, paving and metal variants. The walking surface retains its original physical properties.
 - Neutral late daylight and warm practical lamps light the concourse.
 - Loadout and Credits are GUI features, not places: the Loadout page and the Credits line in the Outpost menu.
@@ -20,7 +20,7 @@ Reference board: River's Pinterest board "the-outpost", downloaded to `H:\outpos
 
 ## Look
 
-Meridian Exchange is a working station above a flooded harbor. The suspended four-faced tide clock is a fixed landmark over the rain shaft. Dock shutters, platform lighting and marked paths link the market, matchmaking, side galleries and customs passage. The original interaction points remain. See the [Blender workflow](../../tools/city/README.md).
+Meridian Exchange is a working station above a flooded harbor. Floor markings circle the central rain shaft. Keep the space above it clear. Dock shutters, platform lighting and marked paths link the market, matchmaking, side galleries and customs passage. The original interaction points remain. See the [Blender workflow](../../tools/city/README.md).
 
 - **Air:** a teal-grey haze inside the building.
 - **Light:** cold, washed-out daylight, with warm amber lamps, bulbs and doorways as the main warm light.

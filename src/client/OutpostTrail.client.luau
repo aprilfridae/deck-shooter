@@ -1,5 +1,5 @@
 -- A soft glowing blur behind your own character in the Outpost. Roblox can't blur an object, so it's
--- made of very faint neon copies of your whole body, hair and accessories included, packed close
+-- made of very faint matte copies of your whole body, hair and accessories included, packed close
 -- and each nudged a little at random so their edges melt together. Only you see yours.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -35,6 +35,7 @@ local STRIPPED = {
 	ShirtGraphic = true,
 	Sound = true,
 	SurfaceAppearance = true,
+	SurfaceGui = true,
 	Trail = true,
 	WrapLayer = true,
 	WrapTarget = true,

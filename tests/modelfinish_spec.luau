@@ -5,7 +5,7 @@ local harness = require("./harness")
 local describe, it, expect = harness.describe, harness.it, harness.expect
 local Instance, Color3, M = roblox.Instance, roblox.Color3, roblox.Enum.Material
 local Finish = luau.load(fs.readFile("src/shared/Guns/ModelFinish.luau"), {
-	environment = { Instance = Instance, Color3 = Color3, Enum = roblox.Enum },
+	environment = { Instance = Instance, Color3 = Color3, Enum = roblox.Enum, UDim2 = roblox.UDim2, Vector2 = roblox.Vector2 },
 })()
 
 local white = Color3.new(1, 1, 1)
@@ -27,13 +27,19 @@ local function mesh(parent, name, bare)
 end
 
 describe("ModelFinish", function()
-	it("prints one pair of field marks even after a repeated pass", function()
+	it("keeps repeated passes free of projected markings", function()
 		local body = Instance.new("Model")
-		local plate = mesh(body, "LeftUpperArm_armor.001")
+		local plate = mesh(body, "LeftUpperArm_armorDark.001")
 		Finish.apply(body, "Soldier")
 		Finish.apply(body, "Soldier")
-		expect(#plate:GetChildren()).toBe(3)
-		expect(plate.FieldPrint:IsA("Decal")).toBeTruthy()
+		expect(#plate:GetChildren()).toBe(2)
+		expect(plate.Edition:IsA("SurfaceGui")).toBeTruthy()
+		expect(plate.Edition.AlwaysOnTop).toBe(false)
+		expect(plate:FindFirstChild("FieldPrint")).toBeNil()
+		local panel = mesh(body, "Static_Gunmetal")
+		Finish.apply(body, "M57")
+		expect(#panel:GetChildren()).toBe(2)
+		expect(panel.Edition.Print.Number.Text).toBe("57")
 	end)
 
 	it("matches nested body and hand finishes and distinguishes armour, joints and trim", function()

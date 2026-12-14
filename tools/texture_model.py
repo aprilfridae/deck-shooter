@@ -413,11 +413,11 @@ def unwrap(objects):
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
-def bake(objects, out, prefix, materials):
+def bake(objects, out, prefix, materials, samples=24):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 24
+    scene.cycles.samples = samples
     scene.render.bake.margin = 6
     images = {}
     for kind in ("Color", "Normal", "Roughness", "Metalness"):
