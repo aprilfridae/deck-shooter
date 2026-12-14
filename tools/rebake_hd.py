@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / "tools"))
 import texture_model
 
-out = root / "build" / "surfaces2k"
+out = root / "build" / "unprinted2k"
 out.mkdir(parents=True, exist_ok=True)
 texture_model.SIZE = 2048
 for name in ("SoldierArms", "M57", "SoldierBody", "Longscope", "EnergyPistol"):
@@ -17,6 +17,16 @@ for name in ("SoldierArms", "M57", "SoldierBody", "Longscope", "EnergyPistol"):
               and o.material_slots and all(s.material and s.material.node_tree and
               s.material.node_tree.nodes.get("BakeTarget") for s in o.material_slots)]
     assert meshes, name
+    # Saved equipment shaders can contain lettering in all three finish channels.
+    # Recreate the procedural material on the existing UVs without print layers.
+    if not name.startswith("Soldier"):
+        texture_model.DECALS = None
+        for index, obj in enumerate(meshes):
+            look = texture_model.look_for(obj.name, "gun")
+            assert look, obj.name
+            material, _ = texture_model.build_material("Plain_" + obj.name, look, index * 1.7)
+            obj.data.materials.clear()
+            obj.data.materials.append(material)
     print(name, len(meshes), flush=True)
     # Bake one UV atlas in a single pass. Preserve each mesh's procedural coordinates across the join.
     bpy.ops.object.select_all(action="DESELECT")

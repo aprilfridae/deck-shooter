@@ -50,7 +50,7 @@ Fewer blur copies are each drawn a little stronger and still cover the same trai
 
 - Nothing is measured. The next step is to look at the frame rate and `PerfLevel` on a weak machine, with the F9 and Shift+F5 readouts, and see which of the above matters.
 - The soldier arms are 84 separate mesh parts; their triangle count hasn't been looked at.
-- Each player and the first-person arms carry a Highlight outline, which is costly on weak graphics chips. It's part of the look, so it was left.
+- Player characters retain their world Highlight. The first-person arms no longer draw a Highlight.
 - Bloom and colour grading are left to Roblox, which drops them itself at low quality.
 - Other players' bodies and held guns are posed every frame however far away they are.
 - Phones: touch controls, and a look at memory.
