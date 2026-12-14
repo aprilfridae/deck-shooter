@@ -32,6 +32,18 @@ if gameBody then
 	gameBody.Parent = ServerStorage
 end
 
+-- Finish the templates once, before the first loadout or respawn clones them.
+local Finish = require(ReplicatedStorage.Guns:WaitForChild("ModelFinish"))
+if gameBody and gameBody:GetAttribute("SoldierRig") then
+	Finish.apply(gameBody, "Soldier")
+end
+local models = ReplicatedStorage:FindFirstChild("GunModels")
+if models then
+	for _, model in models:GetChildren() do
+		Finish.apply(model, model.Name)
+	end
+end
+
 local outpost = Map.build(ORIGIN)
 local testRoom = workspace:WaitForChild("TestRoom")
 local testSpawn = testRoom:WaitForChild("Spawn") :: SpawnLocation

@@ -71,6 +71,84 @@ describe("LegCycle.foot", function()
 	end)
 end)
 
+describe("Grounded locomotion", function()
+	it("settles from a stop equally at 30, 60 and 120 Hz, then releases", function()
+		for _, fps in { 30, 60, 120 } do
+			local weight, dip = 1, 0
+			for frame = 1, fps do
+				weight, dip = LegCycle.blend(weight, dip, false, true, 18.5, 10 / fps)
+				if frame == fps / 10 then
+					expect(weight).toBeCloseTo(math.exp(-1))
+					expect(dip).toBeCloseTo(0.06)
+				end
+			end
+			expect(dip < 0.001).toBe(true)
+		end
+		local _, air = LegCycle.blend(1, 0, false, false, 18.5, 1)
+		expect(air).toBe(0)
+		local _, start = LegCycle.blend(0, 0, true, true, 18.5, 1)
+		expect(start).toBe(0)
+	end)
+
+	it("loads the planted leg a little longer without increasing bob", function()
+		local shape = LegCycle.shape(15)
+		local mid = shape.stance / 2
+		expect(LegCycle.bob(mid + 0.125, shape) < -0.01).toBe(true)
+		expect(LegCycle.bob(mid + 0.25, shape)).toBeCloseTo(shape.bob)
+	end)
+
+	it("eases into the inside limit on a sideways step", function()
+		local shape = LegCycle.shape(15)
+		local at = (shape.half + 0.3) / shape.length
+		local function roll(t)
+			return LegCycle.leg(t, shape, 0, 1, 2.9, 1).roll
+		end
+		local h = 1e-6
+		expect((roll(at) - roll(at - h)) / h).toBeCloseTo((roll(at + h) - roll(at)) / h, 0.001)
+	end)
+
+	it("meets the ground flat and rolls off without an angular speed jump", function()
+		for _, speed in { 3, 6, 15, 18.5, 48 } do
+			local shape = LegCycle.shape(speed)
+			local function pitch(at)
+				local _, _, angle = LegCycle.foot(at, shape)
+				return angle
+			end
+			local h = 1e-6
+			expect(pitch(1 - h)).toBeCloseTo(0, 1e-6)
+			for _, at in { 0, shape.stance } do
+				local incoming = (pitch(at) - pitch(at - h)) / h
+				local outgoing = (pitch(at + h) - pitch(at)) / h
+				expect(incoming).toBeCloseTo(outgoing, 0.001)
+			end
+		end
+	end)
+
+	it("turns with forward reach, reversing on backsteps and staying square in a strafe", function()
+		local shape = LegCycle.shape(15)
+		local forward = LegCycle.hips(0, shape, 15, 1)
+		expect(forward.twist).toBeCloseTo(math.rad(11))
+		expect(LegCycle.hips(0, shape, 15, -1).twist).toBeCloseTo(-forward.twist)
+		expect(LegCycle.hips(0, shape, 15, 0).twist).toBeCloseTo(0)
+	end)
+
+	it("repeats each leg across the cycle without exceeding the lift limit", function()
+		for _, speed in { 6, 15, 18.5, 48 } do
+			local shape = LegCycle.shape(speed)
+			for i = 0, 127 do
+				local phase = i / 128
+				local _, lift = LegCycle.foot(phase, shape)
+				expect(lift >= 0 and lift <= math.min(0.65, shape.lift)).toBe(true)
+				local hips = LegCycle.hips(phase, shape, speed, -0.6)
+				for _, side in { -1, 1 } do
+					local leg = LegCycle.leg(phase, shape, -0.6, 0.8, 2.9, side, hips)
+					expect(LegCycle.leg(phase + 1, shape, -0.6, 0.8, 2.9, side, hips)).toEqual(leg)
+				end
+			end
+		end
+	end)
+end)
+
 describe("LegCycle.solve", function()
 	it("puts the ankle where it was asked", function()
 		for _, target in { { 0, 3 }, { 1.2, 2.8 }, { -1.3, 2.9 }, { 0.4, 1.9 } } do

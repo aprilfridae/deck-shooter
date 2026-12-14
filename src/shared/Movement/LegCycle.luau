@@ -60,6 +60,17 @@ function LegCycle.shape(speed: number): Shape
 	}
 end
 
+-- elapsed is dt times the existing leg ease rate. Feed the fading stride into
+-- the knees on a grounded stop. Integrating both decays together gives a
+-- t*exp(-t) dip peaking at 0.06 studs one ease time after a full-speed stop.
+function LegCycle.blend(weight: number, dip: number, running: boolean, grounded: boolean, speed: number, elapsed: number): (number, number)
+	local decay = math.exp(-elapsed)
+	if grounded and not running then
+		dip += 0.06 * math.exp(1) * math.clamp(speed / 18.5, 0, 1) * weight * elapsed
+	end
+	return if running then 1 - (1 - weight) * decay else weight * decay, dip * decay
+end
+
 local function smooth(x: number): number
 	return x * x * (3 - 2 * x)
 end
@@ -72,7 +83,7 @@ function LegCycle.foot(phase: number, shape: Shape): (number, number, number)
 		local through = phase / shape.stance
 		-- Flat while planted, rolling onto the toes at the end.
 		local toes = math.clamp((through - 0.6) / 0.4, 0, 1)
-		return shape.half * (1 - 2 * through), 0, TOE_OFF * 0.5 * toes * toes
+		return shape.half * (1 - 2 * through), 0, TOE_OFF * 0.5 * smooth(toes)
 	end
 	local through = (phase - shape.stance) / (1 - shape.stance)
 	-- The foot leaves the ground still moving back and lands already moving back, so it doesn't stop dead at
@@ -86,9 +97,12 @@ function LegCycle.foot(phase: number, shape: Shape): (number, number, number)
 		+ (t3 - t2) * carry
 	-- Off the ground and back onto it gently, a little quicker up than down.
 	local lift = shape.lift * (0.5 - 0.5 * math.cos(2 * math.pi * through ^ 0.85))
-	local pitch = if through < 0.5
-		then TOE_OFF * (0.5 + 0.5 * math.sin(math.pi * through))
-		else TOE_OFF * (1 - smooth((through - 0.5) * 2)) + TOE_LAND * smooth((through - 0.5) * 2)
+	-- Trail the toes to peak lift, show the heel on approach, then set the sole
+	-- flat by contact. Each join has zero angular velocity, including the wrap.
+	local pitch = if through < 0.44
+		then TOE_OFF * (0.5 + 0.5 * smooth(through / 0.44))
+		elseif through < 0.82 then TOE_OFF + (TOE_LAND - TOE_OFF) * smooth((through - 0.44) / 0.38)
+		else TOE_LAND * smooth((1 - through) / 0.18)
 	return ahead, lift, pitch
 end
 
@@ -97,12 +111,13 @@ local TWIST = math.rad(11)
 local ROLL = math.rad(5)
 
 -- phase is the right foot's. All of it grows with speed up to a run.
-function LegCycle.hips(phase: number, shape: Shape, speed: number): Hips
+function LegCycle.hips(phase: number, shape: Shape, speed: number, forward: number?): Hips
 	local much = math.clamp(speed / 14, 0, 1)
 	local planted = math.cos(2 * math.pi * (phase - shape.stance / 2)) -- 1 over the right foot, -1 over the left
 	return {
 		sway = SWAY * much * planted,
-		twist = TWIST * much * math.cos(2 * math.pi * phase),
+		-- Turn with the reaching thigh. A pure strafe transfers weight without yaw.
+		twist = TWIST * much * (forward or 1) * math.cos(2 * math.pi * phase),
 		roll = ROLL * much * planted,
 	}
 end
@@ -121,7 +136,9 @@ end
 -- The hips' rise and fall at this point in the stride: lowest with a foot planted under them. phase is the right
 -- foot's.
 function LegCycle.bob(phase: number, shape: Shape): number
-	return -shape.bob * math.cos(4 * math.pi * (phase - shape.stance / 2))
+	local load = math.cos(4 * math.pi * (phase - shape.stance / 2))
+	-- Stay compressed a little longer, preserving both extremes and their timing.
+	return -shape.bob * (load + 0.18 * (1 - load * load))
 end
 
 -- The angles that put the ankle `ahead` in front of the hip, `side` to its right and `down` below it.
@@ -146,6 +163,7 @@ end
 -- when stepping sideways it can come no closer to the other leg than INSIDE studs in from its own hip.
 local SPLAY = 0.18
 local INSIDE = 0.12
+local CUSHION = 0.08 -- studs either side of the inside limit
 
 -- One leg, whole. phase is this leg's own; forward and right say which way the body is going relative to the
 -- way it faces (a unit vector's two parts); height is hip above the ground. side is 1 for the right leg and -1
@@ -153,7 +171,11 @@ local INSIDE = 0.12
 -- hips, when given, is where LegCycle.hips has put the hips: the leg undoes it so the foot stays where it was.
 function LegCycle.leg(phase: number, shape: Shape, forward: number, right: number, height: number, side: number, hips: Hips?): Leg
 	local along, lift, foot = LegCycle.foot(phase, shape)
-	local out = math.max((along * right) * side + SPLAY, -INSIDE) -- studs outward from this leg's hip
+	local out = along * right * side + SPLAY
+	if out < -INSIDE + CUSHION then
+		local room = math.max(0, out + INSIDE + CUSHION)
+		out = -INSIDE + room * room / (4 * CUSHION)
+	end
 	local ahead, across = along * forward, out * side
 	local tipped = 0
 	if hips then

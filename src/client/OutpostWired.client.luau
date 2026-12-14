@@ -224,8 +224,8 @@ type Screen = {
 }
 
 local player = Players.LocalPlayer
-local screens: { Screen } = {}
-local leds: { { part: BasePart, seed: number } } = {}
+local screens: { [Instance]: Screen } = {}
+local leds: { [Instance]: { part: BasePart, seed: number } } = {}
 
 local function addScreen(part: Instance)
 	if not part:IsA("BasePart") or part:FindFirstChild("WiredGui") then
@@ -298,15 +298,21 @@ local function addScreen(part: Instance)
 		screen.glow = back
 	end
 	gui.Parent = part
-	table.insert(screens, screen)
+	screens[part] = screen
 end
 
 local function addLed(part: Instance)
 	if part:IsA("BasePart") then
-		table.insert(leds, { part = part, seed = part:GetAttribute("WiredSeed") or 1 })
+		leds[part] = { part = part, seed = part:GetAttribute("WiredSeed") or 1 }
 	end
 end
 
+CollectionService:GetInstanceRemovedSignal(SCREEN_TAG):Connect(function(part)
+	screens[part] = nil
+end)
+CollectionService:GetInstanceRemovedSignal(LED_TAG):Connect(function(part)
+	leds[part] = nil
+end)
 CollectionService:GetInstanceAddedSignal(SCREEN_TAG):Connect(addScreen)
 for _, part in CollectionService:GetTagged(SCREEN_TAG) do
 	addScreen(part)

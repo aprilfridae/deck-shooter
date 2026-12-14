@@ -1,5 +1,7 @@
 # Movement
 
+The 2026-12-13 soldier pass eases ankle pitch through toe-off and landing, turns the hips with forward or backward travel, and softens the inner foot limit on strafes. A grounded stop settles the knees by up to 0.06 studs from a full run. The changes affect poses only. Footfall timing and movement speeds stay the same.
+
 **Status:** built. Checked against the code on 2026-11-07. Climbing was removed on 2026-11-07.
 
 **Values live in:** `src/shared/Movement/MoveConfig.luau` for the moves and the speed limits. Camera values are at the top of `src/client/Movement.client.luau`, the edge check's reach and headroom in `src/client/Ledge.luau`, and the cheat check's timings at the top of `src/server/MovementGuard.server.luau`. The grace times come from `src/shared/CardCore/Config.luau` (dash and push) and `src/server/Outpost/Outpost.server.luau` (travel).

@@ -54,13 +54,13 @@ local RELAY_LIGHTING = {
 -- The Hex map: the last light of a cold day in a ruined city, deep in blue-green fog. Dim, so the amber and
 -- green emergency lamps carry the arena and the towers outside are only shapes.
 local HEX_LIGHTING = {
-	Ambient = Color3.fromRGB(46, 62, 70),
-	OutdoorAmbient = Color3.fromRGB(78, 104, 114),
-	Brightness = 0.7,
-	ClockTime = 17.6,
-	EnvironmentDiffuseScale = 0.4,
-	EnvironmentSpecularScale = 0.6,
-	ExposureCompensation = -0.15,
+	Ambient = Color3.fromRGB(86, 100, 124),
+	OutdoorAmbient = Color3.fromRGB(138, 160, 173),
+	Brightness = 1.6,
+	ClockTime = 15.2,
+	EnvironmentDiffuseScale = 0.5,
+	EnvironmentSpecularScale = 0.82,
+	ExposureCompensation = 0.12,
 	GlobalShadows = true,
 	ShadowSoftness = 0.7,
 }
@@ -139,21 +139,21 @@ local relayEffects = {
 
 local hexEffects = {
 	effect("Atmosphere", {
-		Density = 0.46,
+		Density = 0.35,
 		Offset = 0,
 		Color = Color3.fromRGB(84, 116, 126),
 		Decay = Color3.fromRGB(40, 62, 72),
 		Glare = 0,
-		Haze = 2.8,
+		Haze = 2,
 	}),
 	effect("Sky", { CelestialBodiesShown = false, StarCount = 0 }),
 	effect("ColorCorrectionEffect", {
-		Saturation = -0.15,
-		Contrast = 0.14,
-		Brightness = -0.02,
-		TintColor = Color3.fromRGB(200, 232, 240),
+		Saturation = -0.09,
+		Contrast = 0.04,
+		Brightness = 0.005,
+		TintColor = Color3.fromRGB(236, 246, 255),
 	}),
-	effect("BloomEffect", { Intensity = 1.1, Size = 32, Threshold = 1.1 }),
+	effect("BloomEffect", { Intensity = 0.42, Size = 24, Threshold = 1.25 }),
 }
 
 local yardEffects = {
@@ -215,6 +215,37 @@ local function applyZone()
 end
 player:GetAttributeChangedSignal("Zone"):Connect(applyZone)
 applyZone()
+
+-- The default camera sometimes inherits the lobby yaw or the last death angle.
+-- Apply the actual spawn's heading once, after the new camera has its subject.
+player.CharacterAdded:Connect(function(character)
+	local root = character:WaitForChild("HumanoidRootPart", 5)
+	if not root or not root:IsA("BasePart") then
+		return
+	end
+	if player.Character ~= character or Zones.of(player) ~= Zones.Hex then
+		return
+	end
+	-- The lobby restores its unsheared view at First. Set yaw after that restore
+	-- and before the default camera reads its starting orientation.
+	local key = "HexSpawnHeading"
+	local deadline = os.clock() + 1
+	RunService:BindToRenderStep(key, Enum.RenderPriority.Camera.Value - 1, function()
+		if player.Character ~= character or Zones.of(player) ~= Zones.Hex or os.clock() > deadline then
+			RunService:UnbindFromRenderStep(key)
+			return
+		end
+		local spawnPoint = player.RespawnLocation
+		local camera = workspace.CurrentCamera
+		if spawnPoint and camera and camera.CameraType == Enum.CameraType.Custom
+			and camera.CameraSubject and camera.CameraSubject.Parent == character
+			and (root.Position - spawnPoint.Position).Magnitude < 8 then
+			local eye = camera.CFrame.Position
+			camera.CFrame = CFrame.lookAt(eye, eye + spawnPoint.CFrame.LookVector) * CFrame.Angles(math.rad(-6), 0, 0)
+			RunService:UnbindFromRenderStep(key)
+		end
+	end)
+end)
 
 -- Text on parts, drawn with the HUD's fonts.
 local function capShare(style: string): number

@@ -15,7 +15,8 @@ local BULB_FADE = 0.5 -- how much of a dip shows on the bulb itself
 type Lamp = { light: Light, full: number, bulb: BasePart?, bulbFull: number, seed: number, depth: number }
 
 local player = Players.LocalPlayer
-local byZone: { [string]: { Lamp } } = {}
+local active: Instance? = nil
+local lamps: { Lamp } = {}
 
 local function gather(folder: Instance): { Lamp }
 	local lamps = {}
@@ -36,13 +37,20 @@ local function gather(folder: Instance): { Lamp }
 	return lamps
 end
 
-for zone, name in { [Zones.Outpost] = "Outpost", [Zones.Hex] = "Hex" } do
-	task.spawn(function()
-		local folder = workspace:WaitForChild(name, 60)
-		if folder then
-			byZone[zone] = gather(folder)
+local function currentFolder(): Instance?
+	local zone = Zones.of(player)
+	if zone == Zones.Outpost then
+		return workspace:FindFirstChild("Outpost")
+	elseif zone == Zones.Hex then
+		local arena: Instance? = player.RespawnLocation
+		while arena and arena ~= workspace do
+			if arena:GetAttribute("HexArena") and arena:IsDescendantOf(workspace) then
+				return arena
+			end
+			arena = arena.Parent
 		end
-	end)
+	end
+	return nil
 end
 
 local waited = 0
@@ -52,8 +60,19 @@ RunService.Heartbeat:Connect(function(dt)
 		return
 	end
 	waited = 0
-	local lamps = byZone[Zones.of(player)]
-	if not lamps then
+	local folder = currentFolder()
+	if folder ~= active then
+		-- Restore the baseline before leaving so return visits never compound a dip.
+		for _, lamp in lamps do
+			lamp.light.Brightness = lamp.full
+			if lamp.bulb then
+				lamp.bulb.Transparency = lamp.bulbFull
+			end
+		end
+		active = folder
+		lamps = if folder then gather(folder) else {}
+	end
+	if not folder then
 		return
 	end
 	local now = os.clock()

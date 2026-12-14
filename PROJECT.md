@@ -80,7 +80,7 @@ SoundService and Teams are empty.
 - Outpost (hub, safe zone: no guns, cards or HUD): built, approved in Play.
 - Test room (two dummies): built.
 - Relay (1v1 map, two towers and a bridge): built as free play; latest pass not checked in Play.
-- Hex (box 1v1 map): built with a first art pass; art pass not checked in Play.
+- Hex (box 1v1 map) has a numbered industrial vault, lit ring, weathered floor dial and orange and teal lanes. Checked in Studio Play on 2026-12-13. A live two-player visibility test remains open.
 - Elimination matches (1v1 on a copy of Hex or Relay, 2v2 and 3v3 on Yard): built. `docs/specs/matches.md`.
 - Yard (Elimination arena for 2v2 and 3v3): grey blockout with teal and orange ends, only ever built as a match's own copy. `src/server/Outpost/Yard.luau`.
 - Tower 5v5 and its 7 + 1 arenas: rules module only (`TowerRules.luau`, tested); no arenas, server or HUD yet.
@@ -166,3 +166,5 @@ Older decisions are in the specs and git history. Only the ones a new agent must
 | 2026-11-18 | Tower rules: a double wipe goes to the tower's owner, the 14 s capture window runs past the clock, the tiebreaker is 60 s | The spec didn't say; starting values in `TowerRules.luau` for River to change |
 | 2026-11-18 | The Yard's lamps are white, not team-coloured | A teal lamp turned the whole half teal-green; the neon strips carry the side colours |
 | 2026-12-13 | Keep Hex's geometry for movement, the soldier rig and the equipment silhouettes during the art pass (inferred) | River wants more detail and better feel. The sketch, animations and baked markings already give the game its identity. |
+| 2026-12-13 | Restore the missing halves of both outside walls. Keep the remaining trim outside collision and queries. Use the selected spawn for camera direction and local flicker. | The open sides exposed the sky at floor level. Entry from the lobby and respawn need the same view in public and match copies. |
+| 2026-12-13 | Apply the group's existing masks over the baked material maps. Use client-side impact particles and ease foot contacts and first-person bob. | Preserve approved art, rigging and gameplay timing without uploading replacement assets. |
