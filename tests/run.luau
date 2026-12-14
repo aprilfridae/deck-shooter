@@ -47,6 +47,7 @@ local listed = {
 	zones_spec = true,
 	relay_spec = true,
 	hex_spec = true,
+	city_spec = true,
 	modelfinish_spec = true,
 	flyby_spec = true,
 	settings_spec = true,
@@ -161,6 +162,7 @@ require("./comments_spec")
 require("./zones_spec")
 require("./relay_spec")
 require("./hex_spec")
+require("./city_spec")
 require("./modelfinish_spec")
 require("./flyby_spec")
 require("./matchrules_spec")

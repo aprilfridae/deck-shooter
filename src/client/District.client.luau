@@ -22,7 +22,7 @@ end
 
 local function refresh()
 	local arena, name = destination()
-	if arena == current then
+	if arena == current and (not arena or (layer and layer.Parent == arena)) then
 		return
 	end
 	if layer then
@@ -42,15 +42,20 @@ local function refresh()
 	local data = require(script.Parent:WaitForChild("City" .. name))
 	local count = 0
 	for line in data.geometry:gmatch("[^\n]+") do
-		if not arena.Parent or destination() ~= arena then
-			break
+		if count % 125 == 0 then
+			if count > 0 then
+				task.wait()
+			end
+			if folder.Parent ~= arena or destination() ~= arena then
+				folder:Destroy()
+				current, layer = nil, nil
+				return
+			end
 		end
 		kit.part(data.materials, line, origin).Parent = folder
 		count += 1
-		if count % 125 == 0 then
-			task.wait()
-		end
 	end
+	folder:SetAttribute("Ready", true)
 end
 
 while true do

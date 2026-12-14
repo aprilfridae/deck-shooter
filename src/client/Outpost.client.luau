@@ -29,10 +29,10 @@ local VERTICAL_FILL = 0.86
 -- A dim blue evening, so the monitors' glow carries the room (River wanted it to feel wired, like a room
 -- full of old screens at night). It was a grey morning at ClockTime 8.
 local OUTPOST_LIGHTING = {
-	Ambient = Color3.fromRGB(30, 36, 54),
-	OutdoorAmbient = Color3.fromRGB(70, 84, 112),
+	Ambient = Color3.fromRGB(57, 65, 80),
+	OutdoorAmbient = Color3.fromRGB(111, 130, 149),
 	Brightness = 1,
-	ClockTime = 18.4,
+	ClockTime = 17.1,
 	EnvironmentDiffuseScale = 0.45,
 	EnvironmentSpecularScale = 1,
 	ExposureCompensation = -0.1,
@@ -51,13 +51,12 @@ local RELAY_LIGHTING = {
 	GlobalShadows = true,
 	ShadowSoftness = 0.6,
 }
--- The Hex map: the last light of a cold day in a ruined city, deep in blue-green fog. Dim, so the amber and
--- green emergency lamps carry the arena and the towers outside are only shapes.
+-- Late light between the apartment blocks. Keep the foreground cooler than the haze.
 local HEX_LIGHTING = {
 	Ambient = Color3.fromRGB(86, 100, 124),
 	OutdoorAmbient = Color3.fromRGB(138, 160, 173),
 	Brightness = 1.6,
-	ClockTime = 15.2,
+	ClockTime = 16.85,
 	EnvironmentDiffuseScale = 0.5,
 	EnvironmentSpecularScale = 0.82,
 	ExposureCompensation = 0.12,
@@ -111,11 +110,11 @@ local outpostEffects = {
 	effect("Sky", { CelestialBodiesShown = false, StarCount = 0 }),
 	effect("ColorCorrectionEffect", {
 		Saturation = -0.12,
-		Contrast = 0.12,
+		Contrast = 0.07,
 		Brightness = -0.03,
 		TintColor = Color3.fromRGB(208, 222, 248),
 	}),
-	effect("BloomEffect", { Intensity = 0.9, Size = 28, Threshold = 1.3 }),
+	effect("BloomEffect", { Intensity = 0.22, Size = 16, Threshold = 1.4 }),
 }
 
 local relayEffects = {
@@ -139,12 +138,12 @@ local relayEffects = {
 
 local hexEffects = {
 	effect("Atmosphere", {
-		Density = 0.35,
+		Density = 0.43,
 		Offset = 0,
-		Color = Color3.fromRGB(84, 116, 126),
-		Decay = Color3.fromRGB(40, 62, 72),
+		Color = Color3.fromRGB(175, 165, 155),
+		Decay = Color3.fromRGB(90, 104, 122),
 		Glare = 0,
-		Haze = 2,
+		Haze = 3.6,
 	}),
 	effect("Sky", { CelestialBodiesShown = false, StarCount = 0 }),
 	effect("ColorCorrectionEffect", {

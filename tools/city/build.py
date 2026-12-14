@@ -14,12 +14,13 @@ palette = {
     'metal': ('53616a','Metal'), 'chrome': ('98a6a6','Metal'),
     'glass': ('264253','SmoothPlastic'), 'dark': ('19242a','Metal'),
     'teal': ('18a99f','Neon'), 'amber': ('ed591a','Neon'),
-    'white': ('e1dcc4','SmoothPlastic'), 'lit': ('ffdba1','Neon'),
+    'white': ('e1dcc4','SmoothPlastic'), 'lit': ('bf8956','Neon'),
     'brick': ('885143','Brick'), 'tar': ('393b3e','Asphalt'),
     'paint': ('d69044','Concrete'), 'cable': ('1b1a1b','Rubber'),
     'water': ('4e6771','SmoothPlastic'), 'tile': ('839398','Marble'),
     'ceramic': ('dad5c6','Marble'), 'blue': ('2b5161','Metal'),
-    'ochre': ('b35730','Metal'), 'frost': ('8cd4e1','Neon'),
+    'ochre': ('b35730','Metal'), 'frost': ('5a9da7','Neon'),
+    'opal': ('958c73','Neon'),
 }
 def material(name):
     hexc, kind = palette[name]

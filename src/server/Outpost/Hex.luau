@@ -308,9 +308,7 @@ local function heavenLight(g)
 	source.Transparency = 1
 	local light = g:light(source, "SpotLight", { Face = Enum.NormalId.Bottom, Angle = 46, Range = 60, Brightness = 3.6, Shadows = true, Color = HEAVEN })
 	light:SetAttribute("FlickerDepth", 0)
-	-- Twice over, a narrow core inside a wide fall, so it's bright down the middle and soft at the edge.
-	g:shaft(v(0, 190, 0), v(0, 0.2, 0), 8, HEAVEN)
-	g:shaft(v(0, 190, 0), v(0, 0.2, 0), 4.5, HEAVEN)
+	-- Keep the warm patch on the paving. The plaza now opens directly to the sky.
 end
 
 local function makeSpawn(g): SpawnLocation

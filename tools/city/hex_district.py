@@ -37,9 +37,9 @@ def build(b):
         for j in range(4,int(h/9)):
             if rng.random()<.2: continue
             p(w*.15,-1.65,j*9,w*.52,.65,1.05,pick(['chrome','dark','metal']))
-            if rng.random()<.2: p(w*.18,-2,j*9+2,rand(2,8),.4,1,'lit')
+            if rng.random()<.2: p(w*.18,-1.48,j*9+2,rand(2,8),.4,1,'lit')
         for k in range(3):
-            p((k-1)*w*.28,9,h+rand(1,6),w*.26,16,rand(4,20),'soot')
+            p((k-1)*w*.28,9,h+rand(1,2),w*.26,16,rand(4,20),'soot')
         if i%3==0:
             p(-w*.27,-4.7,h*.73,1.1,1.4,h*.53,'teal' if i%2 else 'amber')
             rod(at(-7,8,h),at(-6,8,h+28),.44,'chrome')
@@ -51,18 +51,18 @@ def build(b):
         p(-13,16,82,16,37,164,'soot')
         p(-14,-3,89,9,2,145,'glass')
         for col in range(4):
-            p(-20+4*col,-5,86,1,3,155,'chrome')
+            p(-20+4*col,-4.3,86,1,4,155,'chrome')
         for k in range(14):
             z=69+k*7
             cut=rand(14,30) if k>=8 else 30
             p(cut/2-7,12,z,cut,28,1.4,'concrete',rand(-.13,.13) if k>=10 else 0)
             if k<8:
                 p(8,1,z+3,30,3,5,'glass')
-                p(4,-1,z+3,15,.5,.8,pick(['dark',hue,'chrome']))
+                p(4,-.66,z+3,15,.5,.8,pick(['dark',hue,'chrome']))
             else:
                 for j in range(3):
                     p(-5+j*6,2,z+3,.8,1,6.7,'rust',rand(-.18,.18))
-        p(-13,-6,139,2,.8,42,hue)
+        p(-13,-6.3,139,2,1.45,42,hue)
         p(-13,9,170,9,14,17,'metal')
         for u in (-16,-10):
             rod(at(u,7,166),at(u,7,197+u),.38,'chrome')
@@ -141,6 +141,22 @@ def build(b):
                 p(u+width*.35,-.209,10,3,.07,.43,hue)
                 for dx in (-1,1):
                     p(u+dx*(width/2-1.3),-.11,8,1.45,.26,16,'limestone')
+                # Shutter keys, sill and segmented caution stripe at pedestrian height.
+                p(u-3,-.215,.36,width-12,.12,.7,'rust')
+                p(u+width*.35,-.21,6.2,2.56,.14,1.8,'metal')
+                p(u+width*.35,-.31,6.5,1.83,.1,.37,'lit')
+                for notch in range(5):
+                    p(u-7+notch*1.23,-.27,3.2,.57,.09,.85,'paint',.38)
+                if (j+side)%2==0:
+                    p(u-3,-.29,11,width-14,.13,.47,'rust',.04)
+                    for dx in (-5,4):
+                        p(u-3+dx,-.29,6.5,.6,.14,11.8,'soot',-.19)
+            # Several fractured ledges reveal the rusted armature behind the fascia.
+            if breach:
+                for k in range(7):
+                    p(u-10+3*k,-1.17,37.5+1.06*m.sin(k),2.9,3,2.4,'concrete',.38*m.cos(k))
+                    rod(at(u-10+3*k,-2,37.9),at(u-9+3*k,-4,34.2+1.35*m.cos(k)),.09,'rust')
+                p(u-3,-2.67,35,18,.8,1.8,'ochre',-.24)
             p(u,-1.75,19,width-.8,3.7,1.12,trim)
             p(u,-3.5,19.6,width-.6,.27,1.5,'rust')
             p(u,-2.9,18.4,width*.52,.3,.18,hue)
@@ -150,9 +166,13 @@ def build(b):
             p(u,-1.1,26,width-3,2.5,.56,'chrome')
             if j%2==0:
                 title=['PORT AUTHORITY','CIVIC HOTEL','NORTH LINE','MIRA CLINIC','UNION BANK','TRANSFER','EAST MARKET','POST OFFICE'][(side*3+j)%8]
+                for mount in (-8,8):
+                    p(u+mount,-.53,22.6,.68,1.26,4.7,'metal')
                 label(u,-1.18,22.6,width-6,4.2,title,'lit' if j==2 else 'white')
             else:
-                label(u-6,-1.22,30,15,6.6,'AUX   0'+str(side+1),hue)
+                for mount in (-11,-1):
+                    p(u+mount,-1.38,30,.57,1.53,6.4,'metal')
+                label(u-6,-2.12,30,15,6.6,'AUX   0'+str(side+1),hue)
             for z in (36.6,38):
                 rod(at(u-width*.49,-1,z),at(u+width*.49,-1,z),.36,'rust')
             # Rainwater leader with dislocated elbow.
@@ -170,10 +190,13 @@ def build(b):
                     prev=None
                     for j in range(10):
                         q=j/9
-                        v=at(i*(12+66*q),-4-offset,37-9*m.sin(q*m.pi)+offset*.6)
+                        v=at(i*(12+66*q),-4-offset,38-4*m.sin(q*m.pi)+offset*.6)
                         if prev: rod(prev,v,.103,'cable')
                         prev=v
     rail(b)
+    import collapse
+    b.group='04b  Broken span'
+    collapse.build(b)
     ground(b,wall,rng)
 
 def rail(b):
@@ -227,6 +250,13 @@ def ground(b,wall,rng):
     b.group='05  Municipal paving and tram stops'
     p=b.box
     for sign in (-1,1):
+        # Cracked apron flush with the original sloped access. No added step or obstacle.
+        for i in range(7):
+            p((sign*50,sign*(27.02),1.02+i*1.96),(13.86,.085,1.91),'soot' if i%2 else 'metal')
+        p((sign*50,sign*26.94,10),(13.85,.15,1.16),'ochre')
+        for x in (44,56):
+            p((sign*x,sign*26.88,6.87),(.54,.33,13.73),'dark')
+        b.sign((sign*50,sign*26.82,6.6),9.5,1.63,'UPLINK','white',0 if sign==1 else m.pi)
         for y in (-20,20):
             p((sign*66,y,.012),(48,.53,.036),'paint')
             p((sign*66,y+1,.012),(48,.17,.034),'white')
@@ -257,6 +287,9 @@ def ground(b,wall,rng):
     for s in (-1,1):
         p((0,s*53,19.5),(184,2,39),'concrete')
         p((s*93,0,19.5),(2,108,39),'concrete')
+        p((s*91.4,0,46),(1.5,34,43),'dark')
+        p((s*90.49,0,29),(.44,31,1),'teal' if s==1 else 'amber')
+        b.sign((s*90.4,0,46),28,25,'02' if s==1 else '01','limestone',-s*m.pi/2)
         p((s*52,0,6.25),(2,28,12.5),'soot')
         p((s*50,s*39.5,7),(14,25,14),'concrete')
         p((s*67.5,s*39.5,6.8),(25.24,25,.4),'soot',ry=s*m.atan2(14,21))

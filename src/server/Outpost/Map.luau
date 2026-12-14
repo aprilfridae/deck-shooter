@@ -104,7 +104,8 @@ local function outside(kit)
 		{ -176, 62, 42 },
 		{ 118, 178, 30 },
 	} do
-		local height = rock[3] * kit:range(0.7, 1.2)
+		-- The old tall rocks occluded the docks. Leave a low breakwater under the sightline.
+		local height = rock[3] * kit:range(0.7, 1.2) * 0.3
 		local turn = CFrame.Angles(kit:range(-0.15, 0.15), kit:range(0, math.pi), kit:range(-0.15, 0.15))
 		local size = v(rock[3], height, rock[3] * kit:range(0.7, 1.3))
 		land:FillBlock(kit:frame(CFrame.new(rock[1], height / 2 - 6, rock[2]) * turn), size * kit.scale, ROCKS[kit.random:NextInteger(1, #ROCKS)])
@@ -125,7 +126,7 @@ local function wallWithWindows(g, along: string, low: number, high: number, from
 		g:dirty(g:boxOf("concrete", at(a, low, DECK), at(b, high, WINDOW_SILL)), "wall")
 		g:dirty(g:boxOf("concrete", at(a, low, WINDOW_HEAD), at(b, high, SPRING)), "wall")
 		local glass = g:box(at(a, middle - 0.05, WINDOW_SILL), at(b, middle + 0.05, WINDOW_HEAD), GLASS, M.Glass)
-		glass.Transparency = 0.75
+		glass.Transparency = 0.89
 		glass.CastShadow = false
 		for _, share in { 1 / 3, 2 / 3 } do
 			local run = a + WINDOW_WIDTH * share

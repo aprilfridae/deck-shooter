@@ -80,7 +80,7 @@ SoundService and Teams are empty.
 - Outpost (hub, safe zone: no guns, cards or HUD): built, approved in Play.
 - Test room (two dummies): built.
 - Relay (1v1 map, two towers and a bridge): built as free play; latest pass not checked in Play.
-- Hex (box 1v1 map) has a numbered industrial vault, lit ring, weathered floor dial and orange and teal lanes. Checked in Studio Play on 2026-12-13. A live two-player visibility test remains open.
+- Hex is an open-air city plaza under the broken Line 08 viaduct, with a lit ring, numbered ends and orange and teal lanes. Checked in Studio Play on 2026-12-13. A live two-player visibility test remains open.
 - Elimination matches (1v1 on a copy of Hex or Relay, 2v2 and 3v3 on Yard): built. `docs/specs/matches.md`.
 - Yard (Elimination arena for 2v2 and 3v3): grey blockout with teal and orange ends, only ever built as a match's own copy. `src/server/Outpost/Yard.luau`.
 - Tower 5v5 and its 7 + 1 arenas: rules module only (`TowerRules.luau`, tested); no arenas, server or HUD yet.
@@ -98,7 +98,7 @@ All UI is built in code by client scripts under `src/client/`; nothing is author
 - Cards: face, inspect in 3D, in hand, pack reveal (`CardFace`, `CardInspect`, `CardInHand`, `PullStage`, `PullReveal`).
 
 ## Technical notes
-- Visual pass plan (2026-12-13, inferred). Keep `Hex.build(origin)` and all solid surfaces in the server map. Give the broken vault a focal point, frame the lanes and tune the local light in `Outpost.client`. Keep all decoration out of physics and queries. Use `Guns.ModelFinish.apply(model, kind)` on the existing textured meshes and preserve the rig, UVs and backups. Refine the soldier's stride in `LegCycle` and `RemotePoses`. Keep effects client-side and budgeted. Check the combined result in Studio, including travel, respawn and cleanup, then run the suite and build a place.
+- Blender city workflow (2026-12-13). `tools/city/build.py` produces the two scenes and their client modules. Only the active district renders. The existing server map owns movement, spawns and interactions. See `tools/city/README.md`.
 - Source of truth is this repo, synced to Studio by Rojo (`default.project.json`, port 34872). **Never edit scripts in Studio, and never export Studio scripts into `src/`.** Models, lighting and `StarterCharacter` live only in the group's place.
 - Layout: `src/shared/{CardCore,Movement,Guns}` -> ReplicatedStorage; `src/server` -> `ServerScriptService.CardCoreServer`; `src/client` -> `StarterPlayerScripts.CardCoreClient`; `src/character/Health.server.luau`.
 - Pattern: rules are pure modules in `src/shared`, tested with Lune (`lune run tests/run.luau`); client and server scripts are thin and are compiled, not tested.
@@ -169,3 +169,4 @@ Older decisions are in the specs and git history. Only the ones a new agent must
 | 2026-12-13 | Restore the missing halves of both outside walls. Keep the remaining trim outside collision and queries. Use the selected spawn for camera direction and local flicker. | The open sides exposed the sky at floor level. Entry from the lobby and respawn need the same view in public and match copies. |
 | 2026-12-13 | Apply the group's existing masks over the baked material maps. Use client-side impact particles and ease foot contacts and first-person bob. | Preserve approved art, rigging and gameplay timing without uploading replacement assets. |
 | 2026-12-13 | Build Hex as a ruined city in Blender, then rebuild the Outpost's visual layers. Check both in Studio and ship together. | River wants a real place, technological and beautiful in spite of the damage. Open the skyline above existing routes. Keep playable surfaces, spawn positions and hub interactions. |
+| 2026-12-13 | Export Blender transforms, colors, lettering and material classes to client Luau in 125-piece batches. Build the Outpost as Meridian Exchange over the flooded docks. | Keeps uploaded content unchanged, avoids replicating dressing for every match, and makes both locations part of one city. |
