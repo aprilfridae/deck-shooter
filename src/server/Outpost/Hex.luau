@@ -1,10 +1,7 @@
 -- Hex: a 1v1 map in a box, from River's sketch. Two players spawn at opposite ends of a walled box. Each has
 -- a slab of cover just in front of their spawn and a ramp in the corner on their right, up to a flat lookout.
 -- In the middle is a ring of six walls with gaps between them and holes to shoot through.
--- The box's walls are tall and plain so you can sprint along them and wall jump off them. A tall barrel
--- vault roofs it over, with a round hole in its crown where a shaft of light falls on the ring.
--- It stands in a ruined city in fog: weathered concrete, dead retro tech lying about, orange and teal
--- emergency lamps, and broken towers looming over the walls. See docs/specs/hex.md.
+-- The Blender district wraps this playable shell on the client. Keep the sky open.
 -- The map is point-symmetric. One side is built, then the same build runs turned half round.
 -- Side axes: this side's spawn is toward -X, facing +X, so its right hand is +Z.
 local CollectionService = game:GetService("CollectionService")
@@ -38,12 +35,6 @@ local RAMP_HEIGHT = 14
 local RAMP_WIDE = 25
 local DECK_LENGTH = 14 -- the flat lookout at the ramp's top
 
-local ROOF_THICK = 2
-local ROOF_SLABS = 24 -- flat slabs round the half circle
-local ROOF_RIBS = 4 -- each side of the middle
-local ROOF_HOLE = 13 -- the hole's radius
-local ROOF_BREAKS = 9 -- places it has fallen in (a few land too near the crown hole and are dropped)
-
 local SPAWN_X = 84
 
 -- Each side's emergency-light colour: its caps and lamps. Orange for one, teal for the other. River wants
@@ -54,7 +45,6 @@ local function stripColor(color)
 	return if color == SIDES[1] then Color3.fromRGB(232, 77, 21) else Color3.fromRGB(29, 173, 164)
 end
 local RUST = Color3.fromRGB(128, 66, 34)
-local TOWER = Color3.fromRGB(46, 54, 58) -- the ruined city: dark, so it's a silhouette in the fog
 local GIRDER = Color3.fromRGB(30, 32, 34)
 local CASES = { Color3.fromRGB(104, 106, 104), Color3.fromRGB(84, 86, 88), Color3.fromRGB(66, 68, 70) }
 local GLASS = Color3.fromRGB(12, 16, 18)
@@ -310,61 +300,6 @@ local function dressing(g, color: Color3)
 	end
 end
 
--- One ruined tower out in the fog, standing on base (far below the arena's floor). Its top is broken:
--- stepped stumps of what's left of the upper floors, and floor slabs hanging out. No steel frames on top: they floated
--- off the stumps and read as letter Ms in the sky (River had them removed). Nothing here
--- collides or stops a bullet; it was made to be seen over the walls, and since the roof went on it shows only through the hole in it.
-local function tower(g, base: Vector3, wide: number, deep: number, height: number, lean: number)
-	local frame = CFrame.new(base) * CFrame.Angles(0, g:range(0, math.pi), 0) * CFrame.Angles(lean, 0, lean * 0.6)
-	local function chunk(size: Vector3, at: CFrame, color: Color3?): BasePart
-		return Kit.decor(g:block(size, frame * at, g:vary(color or TOWER, 0.02), M.Concrete))
-	end
-	local body = height * g:range(0.55, 0.75)
-	chunk(v(wide, body, deep), CFrame.new(0, body / 2, 0))
-	-- What's left above: each stump smaller and off to one corner.
-	local y, w, d = body, wide, deep
-	local sideX, sideZ = if g:chance(0.5) then 1 else -1, if g:chance(0.5) then 1 else -1
-	for _ = 1, g.random:NextInteger(3, 5) do
-		local tall = (height - body) * g:range(0.15, 0.4)
-		local nextW, nextD = w * g:range(0.55, 0.85), d * g:range(0.6, 0.9)
-		local x, z = sideX * (wide - nextW) / 2, sideZ * (deep - nextD) / 2
-		chunk(v(nextW, tall, nextD), CFrame.new(x, y + tall / 2, z))
-		-- A floor slab left hanging out of the break.
-		if g:chance(0.7) then
-			chunk(v(w * g:range(0.3, 0.6), 2.5, d * 0.9), CFrame.new(x - sideX * nextW * 0.6, y + 1.5, z) * CFrame.Angles(0, 0, sideX * g:range(0.05, 0.3)))
-		end
-		y += tall
-		w, d = nextW, nextD
-	end
-	-- Ledges round the body every so often, so it reads as floors and not one block.
-	for level = 1, 3 do
-		chunk(v(wide + 3, 3, deep + 3), CFrame.new(0, body * level / 4, 0), TOWER:Lerp(Color3.new(0, 0, 0), 0.25))
-	end
-	return frame, body
-end
-
--- The ruined city around the arena. Towers ring it at different distances so the near ones loom and the far
--- ones are only shapes in the fog.
-local function skyline(g, colors: { Color3 })
-	local count = 16
-	for index = 1, count do
-		local angle = (index - 1 + g:range(-0.3, 0.3)) / count * math.pi * 2
-		-- Near and far by turns. The box's corners are about 95 studs from the centre.
-		local distance = if index % 2 == 0 then g:range(172, 205) else g:range(225, 310)
-		local wide, deep = g:range(46, 96), g:range(44, 80)
-		local height = g:range(380, 620) -- from 160 below the arena floor
-		local base = v(math.cos(angle) * distance, -160, math.sin(angle) * distance)
-		local lean = if g:chance(0.25) then g:range(0.03, 0.09) else 0
-		local frame, body = tower(g, base, wide, deep, height, lean)
-		-- A few windows still lit.
-		for _ = 1, g.random:NextInteger(1, 4) do
-			local face = if g:chance(0.5) then 1 else -1
-			local at = frame * CFrame.new(face * (wide / 2 + 0.4), body * g:range(0.6, 0.95), g:range(-deep, deep) * 0.4)
-			g:neon(v(1, 3, 2.2), at, stripColor(colors[g.random:NextInteger(1, #colors)]))
-		end
-	end
-end
-
 -- A shaft of pale warm light falling from far above onto the middle of the ring, like a spotlight from the
 -- heavens (River's words). The beams are the shaft you see in the fog; the spotlight is the pool it throws on
 -- the floor and on anyone standing in it. It holds steady: FlickerDepth 0 keeps the flicker script off it.
@@ -376,127 +311,6 @@ local function heavenLight(g)
 	-- Twice over, a narrow core inside a wide fall, so it's bright down the middle and soft at the edge.
 	g:shaft(v(0, 190, 0), v(0, 0.2, 0), 8, HEAVEN)
 	g:shaft(v(0, 190, 0), v(0, 0.2, 0), 4.5, HEAVEN)
-end
-
--- The roof: one tall concrete barrel vault over the whole box, springing from the tops of the side walls and
--- arching half a circle across to the other side, with heavier ribs along it. A round hole is left in its
--- crown over the middle of the ring, where the light from above comes through.
--- It is falling apart (River's ask): laid in blocks of uneven length, with ragged breaks where it has come
--- down, slipped and cracked blocks round them, bent bars hanging out and the rubble lying underneath.
-local function roof(g)
-	local inner = HALF_WIDE -- the vault's inside radius, so it sits on the side walls
-	local middle = inner + ROOF_THICK / 2
-	local step = math.pi / ROOF_SLABS
-	local wide = 2 * (inner + ROOF_THICK) * math.tan(step / 2) -- wide enough that the slabs' outer edges meet
-	local long = HALF_LONG + T
-	-- Where the roof has fallen in: each is { x, how far round the arc in studs, radius }. Uneven on purpose,
-	-- more on one side than the other, and none over the hole in the crown.
-	local arcLength = math.pi * middle
-	local breaks = {}
-	for _ = 1, ROOF_BREAKS do
-		local x = g:range(-long + 10, long - 10)
-		local round = arcLength * (if g:chance(0.65) then g:range(0.12, 0.45) else g:range(0.58, 0.9))
-		if math.abs(x) > ROOF_HOLE + 14 or math.abs(round - arcLength / 2) > ROOF_HOLE + 14 then
-			table.insert(breaks, { x, round, g:range(5, 12) })
-		end
-	end
-	-- How far a point on the vault is from the nearest break's edge (negative inside one).
-	local function fromBreak(x: number, round: number): number
-		local nearest = math.huge
-		for _, hole in breaks do
-			local dx, dr = x - hole[1], round - hole[2]
-			nearest = math.min(nearest, math.sqrt(dx * dx + dr * dr) - hole[3])
-		end
-		return nearest
-	end
-	-- One course of the vault at angle, from x0 to x1, laid as blocks of uneven length. Blocks over a break are
-	-- gone; the ones round its edge have slipped, hang lower and askew, and some are cracked.
-	local function course(angle: number, x0: number, x1: number)
-		local round = angle * middle
-		local x = x0
-		while x < x1 - 0.5 do
-			local length = math.min(g:range(7, 19), x1 - x)
-			if x1 - (x + length) < 4 then
-				length = x1 - x
-			end
-			local mid = x + length / 2
-			local edge = fromBreak(mid, round)
-			if edge > 0 then
-				local loose = edge < 7
-				local drop = if loose then g:range(0.3, 1.6) elseif g:chance(0.12) then g:range(0.15, 0.5) else 0
-				local at = CFrame.new(mid, WALL_HEIGHT + (middle - drop) * math.sin(angle), (middle - drop) * math.cos(angle)) * CFrame.Angles(math.pi / 2 - angle, 0, 0)
-				if loose then
-					at *= CFrame.Angles(g:range(-0.07, 0.07), g:range(-0.04, 0.04), g:range(-0.06, 0.06))
-				end
-				g:solid(if loose and g:chance(0.5) then "darkConcrete" else "concrete", v(length - (if loose then g:range(0.2, 0.9) else 0), ROOF_THICK, wide - (if loose then g:range(0, 0.6) else 0)), at)
-				-- A crack across its underside: two or three dark strokes end to end, each at its own angle.
-				if g:chance(if loose then 0.6 else 0.14) then
-					local under = at * CFrame.new(g:range(-length, length) * 0.25, -ROOF_THICK / 2 - 0.04, g:range(-1, 1)) * CFrame.Angles(0, g:range(0, math.pi), 0)
-					for _ = 1, g.random:NextInteger(2, 3) do
-						local stroke = g:range(2, 5)
-						under *= CFrame.Angles(0, g:range(-0.7, 0.7), 0)
-						Kit.decor(g:block(v(stroke, 0.06, g:range(0.15, 0.4)), under * CFrame.new(stroke / 2, 0, 0), Color3.fromRGB(16, 18, 18), M.SmoothPlastic))
-						under *= CFrame.new(stroke, 0, 0)
-					end
-				end
-				-- A bent bar or two left hanging out of the broken edge. Short and thick, so it isn't a strand.
-				if loose and edge < 3 and g:chance(0.5) then
-					local bar = g:range(1.5, 3.5)
-					Kit.decor(g:block(v(0.3, bar, 0.3), at * CFrame.new(g:range(-length, length) * 0.4, -ROOF_THICK / 2 - bar / 2 + 0.2, g:range(-2, 2)) * CFrame.Angles(g:range(-0.6, 0.6), 0, g:range(-0.6, 0.6)), RUST, M.CorrodedMetal))
-				end
-			end
-			x += length
-		end
-		-- The ribs: deeper, darker bands under the vault. Broken off where the roof is, and here and there besides.
-		for rib = -ROOF_RIBS, ROOF_RIBS do
-			local ribX = rib * long / (ROOF_RIBS + 0.5)
-			if rib ~= 0 and fromBreak(ribX, round) > 2 and not g:chance(0.08) then
-				local at = CFrame.new(ribX, WALL_HEIGHT + (inner - 0.9) * math.sin(angle), (inner - 0.9) * math.cos(angle)) * CFrame.Angles(math.pi / 2 - angle, 0, 0)
-				Kit.decor(g:solid("darkConcrete", v(4, 1.8, wide), at))
-			end
-		end
-	end
-	for index = 1, ROOF_SLABS do
-		local angle = (index - 0.5) * step
-		-- Where this course passes over the hole in the crown, it stops short on each side of it.
-		local nearest = math.max(math.abs(middle * math.cos(angle)) - wide / 2, 0)
-		if nearest < ROOF_HOLE then
-			local reach = math.sqrt(ROOF_HOLE * ROOF_HOLE - nearest * nearest)
-			course(angle, -long, -reach)
-			course(angle, reach, long)
-		else
-			course(angle, -long, long)
-		end
-	end
-	-- Under each break: the rubble that came down, low enough to run over (it doesn't collide), and a thin
-	-- fall of light through the bigger ones near the top.
-	for _, hole in breaks do
-		local angle = hole[2] / middle
-		local z = middle * math.cos(angle)
-		local landZ = math.clamp(z, -HALF_WIDE + 4, HALF_WIDE - 4)
-		for _ = 1, math.floor(hole[3]) do
-			local size = v(g:range(1, 3.4), g:range(0.4, 1.1), g:range(1, 3))
-			local at = CFrame.new(hole[1] + g:range(-hole[3], hole[3]) * 0.7, size.Y / 2 - 0.1, landZ + g:range(-hole[3], hole[3]) * 0.5) * CFrame.Angles(g:range(-0.2, 0.2), g:range(0, math.pi), g:range(-0.2, 0.2))
-			Kit.decor(g:solid("darkConcrete", size, at))
-		end
-		-- No light shafts through the breaks: only the crown hole has the heaven light (River).
-	end
-	-- A collar round the hole, hanging a little below the vault, so its edge reads as a clean ring.
-	local crown = WALL_HEIGHT + inner
-	for index = 1, 16 do
-		local angle = index / 16 * math.pi * 2
-		local at = CFrame.new(math.cos(angle) * (ROOF_HOLE + 1), crown - 1.2, math.sin(angle) * (ROOF_HOLE + 1)) * CFrame.Angles(0, -angle, 0)
-		Kit.decor(g:solid("darkConcrete", v(2.4, 5, 2 * (ROOF_HOLE + 2.2) * math.tan(math.pi / 16)), at))
-	end
-	-- The two ends: the half circle above each end wall, filled in bands.
-	local bands = 10
-	for band = 1, bands do
-		local y0, y1 = (band - 1) / bands * (inner + ROOF_THICK), band / bands * (inner + ROOF_THICK)
-		local half = math.sqrt((inner + ROOF_THICK) ^ 2 - y0 * y0)
-		for _, face in { -1, 1 } do
-			g:boxOf("concrete", v(face * HALF_LONG, WALL_HEIGHT + y0, -half), v(face * (HALF_LONG + T), WALL_HEIGHT + y1, half))
-		end
-	end
 end
 
 local function makeSpawn(g): SpawnLocation
@@ -523,11 +337,9 @@ function Hex.build(origin: CFrame)
 	local folder = Instance.new("Folder")
 	folder.Name = "Hex"
 	folder:SetAttribute("HexArena", true)
+	folder:SetAttribute("CityOrigin", origin)
 	local base = Kit.new(folder, origin, SEED)
 	local _, paint = base:floor("floor", v(-HALF_LONG - T, -2, -HALF_WIDE - T), v(HALF_LONG + T, 0, HALF_WIDE + T), true)
-	skyline(base:group("Skyline"), SIDES)
-	roof(base:group("Roof"))
-	Architecture.oculus(base:group("Architecture"), WALL_HEIGHT + HALF_WIDE, ROOF_HOLE)
 	heavenLight(base:group("HeavenLight"))
 	local spawns, terminals = {}, {}
 	for index, color in SIDES do
@@ -537,7 +349,7 @@ function Hex.build(origin: CFrame)
 		local kit = Kit.new(sideFolder, origin * CFrame.Angles(0, (index - 1) * math.pi, 0), SEED + index)
 		walls(kit:group("Walls"), color, index)
 		local trim = Kit.new(sideFolder, kit.origin, SEED + 20 + index):group("Architecture")
-		Architecture.bays(trim, HALF_LONG, HALF_WIDE, WALL_HEIGHT, (HALF_LONG + T) / (ROOF_RIBS + 0.5), stripColor(color), index)
+		Architecture.endWall(trim, HALF_LONG, stripColor(color), index)
 		Architecture.cover(trim, COVER_X, COVER_HALF, COVER_HEIGHT, color, index)
 		Architecture.ramp(trim, RAMP_FOOT, RAMP_TOP, RAMP_HEIGHT, HALF_WIDE - RAMP_WIDE, HALF_WIDE, DECK_LENGTH, color)
 		local ring = kit:group("Ring")

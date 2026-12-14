@@ -705,6 +705,7 @@ end
 function Map.build(origin: CFrame)
 	local folder = Instance.new("Folder")
 	folder.Name = "Outpost"
+	folder:SetAttribute("CityOrigin", origin)
 	local kit = Kit.new(folder, origin, SEED, OutpostScale.factor)
 
 	outside(kit)

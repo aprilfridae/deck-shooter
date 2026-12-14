@@ -63,7 +63,7 @@ Redacted, Zero-Day). Tier changes ability stats; variant only changes income. Ev
 - Palette (`src/shared/Guns/Palette.luau`): Deep Navy 41,50,79; Signal Acid 194,254,11; Data Cyan 1,255,255; Field Green 89,180,29; Hazard Red 255,13,26; Bone 232,230,223; Zero-Day back 14,16,24.
 - Tier colours: Field navy, Redline red, Prototype acid, Zero-Day cyan on near-black.
 - Fonts: KH Interference and PP Fraktion, drawn as image sheets (`TypeLabel`). Licence for KH Interference still to confirm.
-- Maps: teal and orange lights and accents, never green. Clean, no clutter. Hex brief: dystopian retro-futurism, heavy brutalism, oppressive and abandoned.
+- Maps use teal and orange accents. Hex is a realistic ruined technological city plaza. The Outpost is the working transit exchange in the same city.
 - Lighting in the place: `LightingStyle` Soft, global shadows off, ambient 0.5 grey, clock 11.2, brightness 1.98, `ColorGrading`, and `Bloom` at intensity 0. Zones set their own look at runtime; Relay has teal fog.
 - Models: River's own (AK as the M57, Energy Pistol, lever-rifle Longscope, soldier body and arms), baked textures since 2026-11-16.
 
@@ -168,3 +168,4 @@ Older decisions are in the specs and git history. Only the ones a new agent must
 | 2026-12-13 | Keep Hex's geometry for movement, the soldier rig and the equipment silhouettes during the art pass (inferred) | River wants more detail and better feel. The sketch, animations and baked markings already give the game its identity. |
 | 2026-12-13 | Restore the missing halves of both outside walls. Keep the remaining trim outside collision and queries. Use the selected spawn for camera direction and local flicker. | The open sides exposed the sky at floor level. Entry from the lobby and respawn need the same view in public and match copies. |
 | 2026-12-13 | Apply the group's existing masks over the baked material maps. Use client-side impact particles and ease foot contacts and first-person bob. | Preserve approved art, rigging and gameplay timing without uploading replacement assets. |
+| 2026-12-13 | Build Hex as a ruined city in Blender, then rebuild the Outpost's visual layers. Check both in Studio and ship together. | River wants a real place, technological and beautiful in spite of the damage. Open the skyline above existing routes. Keep playable surfaces, spawn positions and hub interactions. |
