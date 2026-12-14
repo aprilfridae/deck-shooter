@@ -74,6 +74,47 @@ describe("Hex in a separate match slot", function()
 		end
 	end)
 
+	it("joins both wide lookouts to opposite approaches with solid, flush wall runs", function()
+		local ramps = {}
+		for _, part in parts do
+			if part:FindFirstAncestor("Ramp") and part.CanCollide and part.CanQuery then
+				table.insert(ramps, part)
+			end
+		end
+		for _, sign in { -1, 1 } do
+			local function surface(x, z, wedge)
+				local point = origin * Vector3.new(x, 0, z * sign)
+				for _, part in ramps do
+					if part:IsA("WedgePart") ~= wedge then
+						continue
+					end
+					local offset = part.CFrame:PointToObjectSpace(point)
+					local half = part.Size * 0.5
+					if math.abs(offset.X) <= half.X + 0.01 and math.abs(offset.Z) <= half.Z + 0.01 then
+						local top = if wedge then offset.Z * half.Y / half.Z else half.Y
+						if top - offset.Y > 0.01 then
+							return top - offset.Y
+						end
+					end
+				end
+				return -1
+			end
+			for _, z in { 46.1, 51.9 } do
+				for x = -57, 57 do
+					expect(surface(x, z, false)).toBeCloseTo(14, 0.01)
+				end
+				for _, dir in { -1, 1 } do
+					for x = 58, 77 do
+						expect(surface(x * dir, z, true)).toBeCloseTo((78 - x) * 14 / 21, 0.01)
+					end
+				end
+			end
+			expect(surface(67.5 * sign, 45.9, true)).toBe(-1)
+			expect(surface(-67.5 * sign, 27.1, true)).toBeCloseTo(7, 0.01)
+			expect(surface(-50 * sign, 27.1, false)).toBeCloseTo(14, 0.01)
+		end
+	end)
+
 	it("keeps trim intangible and both ends free of signs and cast digits", function()
 		expect(#parts < 2700).toBe(true)
 		for _, part in parts do
@@ -129,17 +170,26 @@ describe("Hex in a separate match slot", function()
 		room:Destroy()
 	end)
 
-	it("owns its cables and shaft endpoints so destroying the match leaves no beams", function()
-		local beams = 0
-		for _, item in built.folder:GetDescendants() do
-			if item:IsA("Beam") then
-				beams += 1
-				expect(item.Attachment0:IsDescendantOf(built.folder)).toBe(true)
-				expect(item.Attachment1:IsDescendantOf(built.folder)).toBe(true)
+	it("keeps desk backs solid and ring tops free of exposed rods", function()
+		local backs = 0
+		for _, part in parts do
+			if math.abs(part.Size.X - 7.2) < 0.01 and math.abs(part.Size.Y - 2.2) < 0.01 then
+				expect(part.CanCollide and part.CanQuery).toBe(true)
+				backs += 1
 			end
+			if part:FindFirstAncestor("Ring") and not part.CanCollide then
+				expect(origin:PointToObjectSpace(part.CFrame.Position).Y < 15.2).toBe(true)
+			end
+		end
+		expect(backs).toBe(2)
+	end)
+
+	it("keeps dangling cables and loose monitors out of the arena", function()
+		for _, item in built.folder:GetDescendants() do
+			expect(item:IsA("Beam")).toBe(false)
+			expect(item:GetAttribute("WiredKind") == nil).toBe(true)
 		end
 		built.folder:Destroy()
 		expect(#map.terrain:GetChildren()).toBe(before)
-		expect(beams > 0).toBe(true)
 	end)
 end)

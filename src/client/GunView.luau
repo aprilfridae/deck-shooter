@@ -807,7 +807,7 @@ local function makeSmears()
 					part.TextureID = ""
 				end
 				for _, look in part:GetChildren() do
-					if look:IsA("SurfaceAppearance") or look:IsA("Decal") or look:IsA("Texture") then
+					if look:IsA("SurfaceAppearance") or look:IsA("Decal") or look:IsA("Texture") or look:IsA("SurfaceGui") then
 						look:Destroy()
 					end
 				end

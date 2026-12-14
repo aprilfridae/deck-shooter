@@ -1,38 +1,15 @@
 """Meridian exchange / sheltered concourse at the head of the flooded docks."""
 import bpy
 import math as m
-from mathutils import Vector
 
 views=[((37,-66,12),(-5,-66,19)),((-14,-43,12),(4,-96,19)),((-84,-72,12),(-5,-61,20)),((42,-16,21),(92,31,20))]
 pi=m.pi
 
 def build(b):
     box,rod=b.box,b.rod
-    b.group='01  Tide clock'
+    b.group='01  Rain shaft floor markings'
     def polar(a,r,z):
         return r*m.cos(a),-66+r*m.sin(a),z
-    # An open core leaves the original rain shaft intact. The clock can be read from all four approaches.
-    for i in range(32):
-        a=2*pi*i/32
-        for z,r,w,h,mat in [(21.6,8.6,.65,.49,'chrome'),(22.1,8.6,.38,.22,'teal'),(24,8.5,.54,3.52,'dark'),(26.1,8.7,1.03,.52,'ochre'),(30,7,.52,.74,'metal')]:
-            box(polar(a,r,z),(w,r*.201,h),mat,rz=a)
-        box(polar(a,8.84,23.5),(.22,.18,2 if i%4==0 else .88),'white',rz=a)
-        if i%4==0:
-            rod(polar(a,8.4,26),polar(a,7,30),.23,'chrome')
-            rod(polar(a,7,30),polar(a,10,41),.12,'cable')
-        if i%8: continue
-        n=Vector((m.cos(a),m.sin(a),0))
-        t=Vector((-m.sin(a),m.cos(a),0))
-        center=Vector(polar(a,9,24))
-        rod(center-n,center+n*.33,3.91,'metal')
-        rod(center+n*.32,center+n*.45,3.65,'opal')
-        for j in range(12):
-            theta=pi*j/6
-            offset=t*m.sin(theta)+Vector((0,0,m.cos(theta)))
-            rod(center+n*.51+offset*2.84,center+n*.51+offset*3.4,.14,'dark')
-        for v in (t*1.58+Vector((0,0,1.1)),-t*2.54+Vector((0,0,1.67))):
-            rod(center+n*.6,center+n*.6+v,.16,'dark')
-        rod(center+n*.55,center+n*.91,.33,'ochre')
     for i in range(48):
         a=i*pi/24
         box(polar(a,11,6.012),(.26,1.43,.05),'paint',rz=a)

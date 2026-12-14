@@ -154,31 +154,24 @@ def build(b):
                     p(u-10+3*k,-1.17,37.5+1.06*m.sin(k),2.9,3,2.4,'concrete',.38*m.cos(k))
                     rod(at(u-10+3*k,-2,37.9),at(u-9+3*k,-4,34.2+1.35*m.cos(k)),.09,'rust')
                 p(u-3,-2.67,35,18,.8,1.8,'ochre',-.24)
-            p(u,-1.75,19,width-.8,3.7,1.12,trim)
-            p(u,-3.5,19.6,width-.6,.27,1.5,'rust')
-            p(u,-2.9,18.4,width*.52,.3,.18,hue)
-            p(u,-.35,30,width-4,.8,9,'glass')
+            # Flush cladding behind the wall runs. Deep ledges start above the playable shell.
+            p(u,-.09,19,width-.8,.18,1.12,trim)
+            p(u,-.19,19.6,width-.6,.11,1.5,'rust')
+            p(u,-.09,30,width-4,.18,9,'glass')
             for col in range(-2,3):
-                p(u+col*6.3,-.94,30,.7,1.3,9.6,'limestone')
-            p(u,-1.1,26,width-3,2.5,.56,'chrome')
-            # Alternate window transoms with paired banks of ventilation slats.
-            if j%2:
-                p(u,-.83,31.7,width-4,.28,.34,trim)
-            else:
-                for dx in (-9,9):
-                    for row in range(4):
-                        p(u+dx,-.14,21.5+row*.65,5.6,.42,.33,'metal')
+                p(u+col*6.3,-.23,30,.7,.22,9.6,'limestone')
+            p(u,-.21,26,width-3,.34,.56,'chrome')
             for z in (36.6,38):
                 rod(at(u-width*.49,-1,z),at(u+width*.49,-1,z),.36,'rust')
             # Rainwater leader with dislocated elbow.
             x=u-width*.46
-            rod(at(x,-1,19),at(x,-1,37),.44,'metal')
-            rod(at(x,-1,37),at(x,setback,42),.46,'metal')
+            rod(at(x,-.17,19),at(x,-.17,37),.18,'metal')
+            rod(at(x,-.17,37),at(x,setback,42),.18,'metal')
         if is_end:
             for u in (-25,25):
-                p(u,-1,23,3,2.1,19,'soot')
+                p(u,-.12,23,3,.25,19,'soot')
                 for v in (-1,1):
-                    p(u+v*1.08,-2.2,24,.34,.54,16,'rust')
+                    p(u+v*1.08,-.27,24,.34,.24,16,'rust')
         else:
             for i in (-1,1):
                 for offset in (0,1.6):
@@ -188,10 +181,13 @@ def build(b):
                         v=at(i*(12+66*q),-4-offset,38-4*m.sin(q*m.pi)+offset*.6)
                         if prev: rod(prev,v,.103,'cable')
                         prev=v
+    # Lift the viaduct as a unit so even the torn end clears jumping players.
+    b.elevation=21
     rail(b)
     import collapse
     b.group='04b  Broken span'
     collapse.build(b)
+    b.elevation=0
     ground(b,wall,rng)
 
 def rail(b):
@@ -265,10 +261,6 @@ def ground(b,wall,rng):
                 p((sign*(46+i*3.77),y,.035),(.23,1,.05),'chrome')
         for x in (-86,-69,-61,-41):
             p((x,sign*29,.01),(.09,44,.024),'soot')
-        for j in range(21):
-            x,y=rng.uniform(-89,89),sign*rng.uniform(47,51)
-            s=rng.uniform(.25,1.6)
-            if x*y<=0: p((x,y,s*.13),(s,s*.68,s*.32),rng.choice(['limestone','concrete','brick']),rz=rng.random()*6,ry=rng.random()*.24)
     for k in range(6):
         a=m.radians(30+60*k)
         _,face=wall(32*m.cos(a),32*m.sin(a),a-m.pi/2)
@@ -285,6 +277,8 @@ def ground(b,wall,rng):
         p((0,s*53,19.5),(184,2,39),'concrete')
         p((s*93,0,19.5),(2,108,39),'concrete')
         p((s*52,0,6.25),(2,28,12.5),'soot')
+        p((s*7,s*49,13.5),(100,6,1),'concrete')
+        p((-s*67.5,s*49,6.8),(25.24,6,.4),'soot',ry=-s*m.atan2(14,21))
         p((s*50,s*39.5,7),(14,25,14),'concrete')
         p((s*67.5,s*39.5,6.8),(25.24,25,.4),'soot',ry=s*m.atan2(14,21))
     for k in range(6):

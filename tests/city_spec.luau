@@ -12,6 +12,20 @@ end
 describe("Blender city", function()
 	local kit = loadCity("Kit")
 	local profiles = require("@lune/serde").decode("json", fs.readFile("default.project.json")).tree.MaterialService.MeridianFinishes
+	it("keeps the two high routes clear of projected facades and rail supports", function()
+		local data = loadCity("Hex")
+		for line in data.geometry:gmatch("[^\n]+") do
+			local part = kit.part(data.materials, line, r.CFrame.identity)
+			local cf, h = part.CFrame, part.Size * 0.5
+			local extent = cf.RightVector:Abs() * h.X + cf.UpVector:Abs() * h.Y + cf.LookVector:Abs() * h.Z
+			local d = cf.Position:Abs()
+			if d.X - extent.X < 78 and d.Z + extent.Z > 46 and d.Z - extent.Z < 51.55
+				and d.Y + extent.Y > 14.1 and d.Y - extent.Y < 30 then
+				error("scenery in wall route " .. line)
+			end
+			part:Destroy()
+		end
+	end)
 	it("discards a cancelled batch and rebuilds on immediate return", function()
 		local world = r.Instance.new("Folder")
 		local hub = r.Instance.new("Folder")

@@ -58,47 +58,61 @@ local finishes = {
 
 local protected = { "lens", "glass", "neon", "cellcore", "eye", "visor", "sight", "marking", "decal", "glow" }
 
--- Reuse the group's print masks. Keep the baked normal, roughness and metal maps underneath.
+-- Original edition marks. Fixed canvases keep the type crisp when the view model is scaled.
+-- Coordinates are fractions of the selected face. One small print per model.
 local F = Enum.NormalId
-local stripe, wear, gauge = "126017007753657", "111879291087978", "80655224744358"
-local bone, ochre = rgb(226, 235, 228), rgb(255, 166, 72)
-local function printFaces(part, faces, mask, ink, opacity)
-	if part:FindFirstChild("FieldPrint") then
-		return
-	end
-	for _, face in faces do
-		local layer = Instance.new("Decal")
-		layer.Name = "FieldPrint"
-		layer.Texture = "rbxassetid://" .. mask
-		layer.Face = face
-		layer.Color3 = ink
-		layer.Transparency = 1 - opacity
-		layer.Parent = part
-	end
-end
+local editions = {
+	Soldier = { "leftupperarm_armordark", F.Right, "08", 0.08, 0.24, 0.84 },
+	SoldierArms = { "leftlowerarm_steel", F.Left, "08", 0.22, 0.41, 0.58 },
+	M57 = { "static_gunmetal", F.Left, "57", 0.39, 0.15, 0.103 },
+	Longscope = { "static_gunmetal", F.Left, "12", 0.43, 0.18, 0.075 },
+	["Energy Pistol"] = { "slide_gunmetal", F.Left, "04", 0.37, 0.20, 0.104 },
+	SMG = { "b_block_low", F.Left, "09", 0.20, 0.24, 0.32 },
+	B33 = { "frame_low", F.Left, "33", 0.38, 0.21, 0.11 },
+	Shotgun = { "base_low", F.Left, "06", 0.18, 0.21, 0.52 },
+}
 
-local function markings(part, name, kind)
-	local key = string.gsub(name, "%.%d+$", "")
-	if kind == "Soldier" or kind == "SoldierArms" then
-		if key == "leftupperarm_armor" then
-			local faces = if kind == "Soldier" then { F.Right, F.Front } else { F.Back, F.Left }
-			printFaces(part, faces, stripe, ochre, 0.84)
-		elseif key == "uppertorso_armor" then
-			printFaces(part, { F.Front, F.Back }, wear, bone, 0.5)
-		elseif key == "rightupperleg_armor" then
-			printFaces(part, { F.Front, F.Back }, gauge, bone, 0.27)
-		elseif key == "leftlowerarm_steel" then
-			printFaces(part, { F.Left, F.Top }, gauge, rgb(173, 201, 224), 0.31)
-		elseif key == "rightupperarm_armor" or key == "leftupperleg_armor" or key == "rightlowerarm_steel" then
-			printFaces(part, { F.Back, F.Top }, wear, bone, 0.24)
+local function printEdition(part, spec)
+	if part:FindFirstChild("Edition") then return end
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = "Edition"
+	gui.Face = spec[2]
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+	local aspect = part.Size.Z / part.Size.Y
+	local width = if aspect > 2 then 2048 else 768
+	gui.CanvasSize = Vector2.new(width, math.clamp(math.round(width / aspect), 192, 2048))
+	gui.LightInfluence = 1
+	gui.AlwaysOnTop = false
+	gui.MaxDistance = 38
+	gui.Active = false
+
+	local ink = rgb(216, 215, 202)
+	local function block(parent, name, x, y, w, h, color, text)
+		local item = Instance.new(if text then "TextLabel" else "Frame")
+		item.Name = name
+		item.Position = UDim2.fromScale(x, y)
+		item.Size = UDim2.fromScale(w, h)
+		item.BorderSizePixel = 0
+		if text then
+			item.BackgroundTransparency = 1
+			item.TextColor3 = color
+			item.Font = Enum.Font.ArialBold
+			item.TextScaled = true
+			item.Text = text
+		else
+			item.BackgroundColor3 = color
 		end
-	elseif key == "static_gunmetal" or key == "slide_gunmetal" or key == "frame_low"
-		or key == "frame_mesh" or key == "topcase_low" then
-		printFaces(part, { F.Left, F.Right, F.Top }, wear, bone, 0.49)
-	elseif key == "static_polymer" then
-		local ink = if kind == "Longscope" then rgb(230, 194, 133) else rgb(160, 194, 222)
-		printFaces(part, { F.Left, F.Right }, stripe, ink, 0.29)
+		item.Parent = parent
+		return item
 	end
+	local mark = block(gui, "Print", spec[4], spec[5], spec[6], spec[6] * aspect * 0.59, ink)
+	mark.BackgroundTransparency = 1
+	if spec == editions.SoldierArms then mark.Rotation = 90 end
+	block(mark, "Number", 0.01, 0, 0.58, 1, ink, spec[3])
+	block(mark, "Rule", 0.6, 0.09, 0.012, 0.82, ink)
+	block(mark, "Series", 0.65, 0.08, 0.3, 0.24, ink, "SD / A")
+	block(mark, "Register", 0.66, 0.42, 0.28, 0.47, rgb(228, 77, 28))
+	gui.Parent = part
 end
 
 local function dress(part, kind, palette, base)
@@ -112,6 +126,10 @@ local function dress(part, kind, palette, base)
 		end
 	end
 
+	local spec = editions[kind]
+	if spec and name:gsub("%.%d+$", "") == spec[1] then
+		printEdition(part, spec)
+	end
 	local surface = part:FindFirstChildOfClass("SurfaceAppearance")
 	if base then
 		-- Signal Acid sight paint can share the surrounding panel's name.
@@ -119,7 +137,6 @@ local function dress(part, kind, palette, base)
 		if surface or (color.G > 0.85 and color.G > color.R and color.B < 0.25) then
 			return
 		end
-		markings(part, name, kind)
 		local role
 		for token in string.gmatch(name, "%a+") do
 			role = plain[token] or role
@@ -130,7 +147,6 @@ local function dress(part, kind, palette, base)
 			part.Color, part.Material = table.unpack(finishes[role])
 		end
 	elseif surface then
-		markings(part, name, kind)
 		-- Match complete material words, including Blender's numbered suffixes.
 		for token in string.gmatch(name, "%a+") do
 			local tint = palette[token] or (equipment[kind] and details[token])

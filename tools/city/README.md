@@ -12,4 +12,4 @@ Use one stud per Blender unit. Blender coordinates (x, y, z) become Studio (x, z
 - Hex uses `hex_district.py` for the city and `collapse.py` for the broken rail span.
 - The Outpost uses `outpost_district.py` for the exchange and `harbor.py` for the waterfront.
 - `District.client.luau` builds one local folder named Meridian under the current destination, then discards it on travel. `CityKit` decodes positions and sizes in hundredths of a stud, followed by optional right and up vectors in ten-thousandths. All scenery is anchored and excluded from touch, collision and queries.
-- In Play, inspect the plaza from both lookout ramps. From the exchange, check the clock, the two kiosks and the dock windows. Use the return terminal and verify there is only one active Meridian folder with the Ready attribute.
+- In Play, inspect the plaza from both lookout ramps. Check that the rain shaft is clear overhead from all four approaches, then inspect the two kiosks and dock windows. Use the return terminal and verify there is only one active Meridian folder with the Ready attribute.

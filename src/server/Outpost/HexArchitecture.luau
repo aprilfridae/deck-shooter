@@ -103,6 +103,13 @@ function Architecture.ramp(g, foot, top, height, near, far, deck, color)
 	end
 end
 
+-- Continue the ramp edge paint across the wall without a raised rail.
+function Architecture.route(g, span, height, near, far)
+	for _, z in { near + 0.8, far - 0.8 } do
+		plate(g, cf(0, height, z), v(span * 2, 0.06, 0.42), ENAMEL, M.Concrete)
+	end
+end
+
 -- A worn survey dial beneath the oculus, with breaks aligned to the six lanes.
 function Architecture.layout(paint, sides)
 	for i = 0, 35 do

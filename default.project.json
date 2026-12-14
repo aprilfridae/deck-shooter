@@ -11,7 +11,7 @@
           "$className": "MaterialVariant",
           "$properties": {
             "BaseMaterial": "Asphalt",
-            "StudsPerTile": 12,
+            "StudsPerTile": 7.5,
             "ColorMap": "rbxassetid://103261776520295",
             "MetalnessMap": "rbxassetid://90194738031914",
             "NormalMap": "rbxassetid://114632130143939",
@@ -22,7 +22,7 @@
           "$className": "MaterialVariant",
           "$properties": {
             "BaseMaterial": "Concrete",
-            "StudsPerTile": 16,
+            "StudsPerTile": 10.0,
             "ColorMap": "rbxassetid://77904183882673",
             "MetalnessMap": "rbxassetid://78857964481912",
             "NormalMap": "rbxassetid://81910337419233",
@@ -33,7 +33,7 @@
           "$className": "MaterialVariant",
           "$properties": {
             "BaseMaterial": "Concrete",
-            "StudsPerTile": 12,
+            "StudsPerTile": 7.5,
             "ColorMap": "rbxassetid://94236725900741",
             "MetalnessMap": "rbxassetid://102191956022768",
             "NormalMap": "rbxassetid://94666618075201",
@@ -44,7 +44,7 @@
           "$className": "MaterialVariant",
           "$properties": {
             "BaseMaterial": "Concrete",
-            "StudsPerTile": 12,
+            "StudsPerTile": 7.5,
             "ColorMap": "rbxassetid://133011951166508",
             "MetalnessMap": "rbxassetid://72660621845629",
             "NormalMap": "rbxassetid://89305603736121",
@@ -55,7 +55,7 @@
           "$className": "MaterialVariant",
           "$properties": {
             "BaseMaterial": "Concrete",
-            "StudsPerTile": 14,
+            "StudsPerTile": 8.75,
             "ColorMap": "rbxassetid://112180984039003",
             "MetalnessMap": "rbxassetid://86784403838310",
             "NormalMap": "rbxassetid://111340796982155",
@@ -66,7 +66,7 @@
           "$className": "MaterialVariant",
           "$properties": {
             "BaseMaterial": "Metal",
-            "StudsPerTile": 8,
+            "StudsPerTile": 5.0,
             "ColorMap": "rbxassetid://135431709542112",
             "MetalnessMap": "rbxassetid://125997058798391",
             "NormalMap": "rbxassetid://77152470388413",
@@ -77,7 +77,7 @@
           "$className": "MaterialVariant",
           "$properties": {
             "BaseMaterial": "Metal",
-            "StudsPerTile": 8,
+            "StudsPerTile": 5.0,
             "ColorMap": "rbxassetid://86467650452248",
             "MetalnessMap": "rbxassetid://79453272051278",
             "NormalMap": "rbxassetid://87036211247923",
@@ -88,7 +88,7 @@
           "$className": "MaterialVariant",
           "$properties": {
             "BaseMaterial": "Metal",
-            "StudsPerTile": 9,
+            "StudsPerTile": 5.625,
             "ColorMap": "rbxassetid://83150782560800",
             "MetalnessMap": "rbxassetid://119430755646763",
             "NormalMap": "rbxassetid://123933902011355",

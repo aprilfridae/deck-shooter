@@ -1,5 +1,5 @@
 """Line 08 fracture. Call while the district's export flag is enabled."""
-from math import cos, sin, atan2, hypot
+from math import cos, sin
 
 
 def build(b):
@@ -72,22 +72,3 @@ def build(b):
     wire([(49,34.4,31),(52,32,29),(53,31.6,27),(53.2,31.7,23.3)],.19,'cable')
     for i in (-1,0,1):
         rod((53.2,31.7,23.4),(53.2+i*.36,31.7+i*.13,22.32+i*.3),.054,'ochre')
-
-    # Fallen parapet rests on a sheared footing. Both lower corners bear weight.
-    box((80,50.48,1.12),(3,2.24,2.24),'soot')
-    angle = -atan2(2.24,7.8)
-    span = hypot(2.24,7.8)
-    pt, plate = frame((70.7,50.34,0),angle)
-    plate(span/2,0,.54,span,2.12,1.08,'concrete')
-    plate(span/2,-1.06,.57,span,.08,.77,'dark')
-    for i in range(10):
-        plate(.49+i*.79,-1.115,.57,.41,.05,.74,'paint',.39)
-    for i in range(4):
-        wire([pt(span-.1,-.83+i*.49,.55),pt(span+.72,-.83+i*.49,.58),
-              pt(span+1.32,-.73+i*.49,.33+i*.19)],.084,'rust')
-    for x,y,w,d,h,turn in ((76,50.48,2,1.5,.93,.19),(73.5,50,.85,.74,.36,-.3),
-                           (84,50.4,4.72,1.87,.87,-.12),(87.6,50.14,1.74,1.63,.51,.24),
-                           (88.4,51.34,.76,.56,.29,-.15),(81.96,49.39,.58,.51,.4,.14)):
-        box((x,y,h/2),(w,d,h),'concrete',rz=turn)
-    box((83.66,50.45,1.24),(3.24,1.48,.74),'soot',rz=.07)
-    box((83.66,50.45,1.69),(3.42,.65,.16),'rust',rz=.07)

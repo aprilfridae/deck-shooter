@@ -4,7 +4,6 @@
 -- The Blender district wraps this playable shell on the client. Keep the sky open.
 -- The map is point-symmetric. One side is built, then the same build runs turned half round.
 -- Side axes: this side's spawn is toward -X, facing +X, so its right hand is +Z.
-local CollectionService = game:GetService("CollectionService")
 
 local Kit = require(script.Parent.Kit)
 local Materials = require(script.Parent.MeridianMaterials)
@@ -36,6 +35,7 @@ local RAMP_HEIGHT = 14
 local RAMP_WIDE = 25
 local DECK_LENGTH = 14 -- the flat lookout at the ramp's top
 
+local ROUTE_WIDTH = 6
 local SPAWN_X = 84
 
 -- Each side's emergency-light colour: its caps and lamps. Orange for one, teal for the other. River wants
@@ -46,13 +46,10 @@ local function stripColor(color)
 	return if color == SIDES[1] then Color3.fromRGB(232, 77, 21) else Color3.fromRGB(29, 173, 164)
 end
 local RUST = Color3.fromRGB(128, 66, 34)
-local GIRDER = Color3.fromRGB(30, 32, 34)
+
 local CASES = { Color3.fromRGB(104, 106, 104), Color3.fromRGB(84, 86, 88), Color3.fromRGB(66, 68, 70) }
-local GLASS = Color3.fromRGB(12, 16, 18)
-local CABLE = Color3.fromRGB(20, 21, 22)
 local HEAVEN = Color3.fromRGB(255, 228, 192) -- the light from above: pale and warm
-local SCREEN_TAG = "OutpostWiredScreen" -- the client runs code on these (OutpostWired.client.luau)
-local SCREEN_LIGHT = Color3.fromRGB(110, 215, 210)
+
 
 local function v(x: number, y: number, z: number): Vector3
 	return Vector3.new(x, y, z)
@@ -78,7 +75,7 @@ local function walls(g, color: Color3, index: number)
 	g:panels("concrete", v(-HALF_LONG - T, -1, -HALF_WIDE - T), v(-HALF_LONG, WALL_HEIGHT, HALF_WIDE + T), 16, "wall")
 	g:panels("concrete", v(-HALF_LONG, -1, HALF_WIDE), v(0, WALL_HEIGHT, HALF_WIDE + T), 16, "wall")
 	-- Groups share the side RNG. Isolate the missing return so panel weathering can't
-	-- move the existing rebar, dressing or cables.
+	-- change the other wall surfaces.
 	local repair = Kit.new(g.parent, g.origin, SEED + 10 + index)
 	repair:panels("concrete", v(-HALF_LONG, -1, -HALF_WIDE - T), v(0, WALL_HEIGHT, -HALF_WIDE), 16, "wall")
 	Kit.decor(repair:boxOf("darkConcrete", v(-HALF_LONG + 0.3, WALL_HEIGHT, -HALF_WIDE - T - 0.3), v(0, WALL_HEIGHT + 1.5, -HALF_WIDE + 0.3)))
@@ -93,7 +90,7 @@ local function walls(g, color: Color3, index: number)
 	end
 	-- Emergency lamps high on the walls, in this side's colour.
 	g:lamp(v(-HALF_LONG + 0.5, 19, 0), color, 50, 1.5).Color = stripColor(color)
-	g:lamp(v(-HALF_LONG / 2, 21, HALF_WIDE - 0.5), color, 50, 1.5).Color = stripColor(color)
+	g:lamp(v(-HALF_LONG / 2, 32, HALF_WIDE - 0.35), color, 50, 1.5).Color = stripColor(color)
 	g:lamp(v(-HALF_LONG + 0.5, 15, -HALF_WIDE + 14), color, 30, 1.1).Color = stripColor(color)
 end
 
@@ -127,14 +124,8 @@ local function ringWall(g, angle: number, color: Color3, trim)
 		glass.CanTouch = false
 		glass.CastShadow = false
 	end
-	-- A thin lit strip along the top, so you know whose side you're on.
+	-- A thin painted strip along the top, so you know whose side you're on.
 	g:neon(v(RING_LENGTH - 1, 0.12, 0.3), at * CFrame.new(0, RING_HEIGHT + 0.06, 0), stripColor(color))
-	-- Bars left sticking out of the top where the pour stopped.
-	for _ = 1, 3 do
-		local x = g:range(-half + 1, half - 1)
-		local tall = g:range(0.8, 2.2)
-		Kit.decor(g:block(v(0.15, tall, 0.15), at * CFrame.new(x, RING_HEIGHT + tall / 2, g:range(-0.3, 0.3)) * CFrame.Angles(g:range(-0.25, 0.25), 0, g:range(-0.25, 0.25)), RUST, M.CorrodedMetal))
-	end
 end
 
 -- The slab of cover in front of the spawn.
@@ -145,41 +136,32 @@ local function cover(g, color: Color3)
 	rustBleed(g, v(-COVER_X + 1, COVER_HEIGHT - 1.5, g:range(-8, 8)), v(1, 0, 0))
 end
 
--- The ramp on the spawn's right, along the side wall, up to a plain flat lookout (River
--- didn't want a lip on it).
-local function ramp(g)
-	local z0, z1 = HALF_WIDE - RAMP_WIDE, HALF_WIDE
+-- Both approaches meet the same level without a lip.
+local function ramp(g, z0: number, z1: number)
 	local length = RAMP_FOOT - RAMP_TOP
 	local middle = v(-(RAMP_FOOT + RAMP_TOP) / 2, RAMP_HEIGHT / 2, (z0 + z1) / 2)
 	local color, material = g:surface("darkConcrete")
 	-- A wedge is low at its front (-Z) and full height at its back, so it faces away from where it rises to.
-	g:dirty(g:wedge(v(RAMP_WIDE, RAMP_HEIGHT, length), CFrame.lookAt(middle, middle - Vector3.xAxis), color, material), "wedgeShell")
+	g:dirty(g:wedge(v(z1 - z0, RAMP_HEIGHT, length), CFrame.lookAt(middle, middle - Vector3.xAxis), color, material), "wedgeShell")
 	local front = -RAMP_TOP + DECK_LENGTH
 	concrete(g, v(-RAMP_TOP, 0, z0), v(front, RAMP_HEIGHT, z1), "block")
-	rustBleed(g, v(front, RAMP_HEIGHT - 1, g:range(z0 + 3, z1 - 3)), v(1, 0, 0))
-	rustBleed(g, v(g:range(-RAMP_TOP + 2, front - 2), RAMP_HEIGHT - 1, z0), v(0, 0, -1))
+	if z1 - z0 > ROUTE_WIDTH then
+		rustBleed(g, v(front, RAMP_HEIGHT - 1, g:range(z0 + 3, z1 - ROUTE_WIDTH - 3)), v(1, 0, 0))
+	end
+	local inward = if z0 < 0 then 1 else -1
+	rustBleed(g, v(g:range(-RAMP_TOP + 2, front - 2), RAMP_HEIGHT - 1, if inward == 1 then z1 else z0), v(0, 0, inward))
 end
 
--- A dead CRT monitor lying where it fell, its glass dark or smashed in. Never in the way: you walk and
--- shoot through it.
-local function deadMonitor(g, at: Vector3)
-	local size = g:range(1.8, 2.8)
-	local frame = CFrame.new(at + v(0, size * 0.4, 0)) * CFrame.Angles(0, g:range(0, math.pi * 2), 0) * CFrame.Angles(g:range(-0.5, 0.2), 0, if g:chance(0.3) then math.pi / 2 else g:range(-0.15, 0.15))
-	Kit.decor(g:block(v(size, size * 0.8, size * 0.9), frame, g:vary(CASES[g.random:NextInteger(1, #CASES)], 0.03), M.SmoothPlastic))
-	local glass = Kit.decor(g:block(v(size * 0.76, size * 0.56, 0.1), frame * CFrame.new(0, 0.05, -size * 0.45 - 0.03), GLASS, M.Glass))
-	if g:chance(0.55) then
-		-- Still running: code scrolls on it, left going since whoever worked here stopped coming. Its glow
-		-- falls on the floor and cables around it, and the client makes it stutter (OutpostFlicker).
-		glass:SetAttribute("WiredKind", "Code")
-		glass:SetAttribute("WiredSeed", g.random:NextInteger(1, 1e6))
-		CollectionService:AddTag(glass, SCREEN_TAG)
-		if g:chance(0.6) then
-			local light = g:light(glass, "PointLight", { Color = SCREEN_LIGHT, Range = 11, Brightness = 0.9, Shadows = false })
-			light:SetAttribute("FlickerDepth", g:range(4, 8))
-		end
-	else -- smashed: a hole into the tube
-		Kit.decor(g:block(v(size * 0.35, size * 0.3, 0.06), frame * CFrame.new(g:range(-0.3, 0.3), g:range(-0.2, 0.2), -size * 0.45 - 0.1) * CFrame.Angles(0, 0, g:range(0, 3)), Color3.new(0, 0, 0), M.SmoothPlastic))
-	end
+-- One uninterrupted face below the running surface lets players kick off from the street.
+local function routes(g, trim, color)
+	local inner = HALF_WIDE - ROUTE_WIDTH
+	local span = RAMP_TOP - DECK_LENGTH
+	ramp(g, HALF_WIDE - RAMP_WIDE, HALF_WIDE)
+	ramp(g, -HALF_WIDE, -inner)
+	concrete(g, v(-span, 0, inner), v(span, RAMP_HEIGHT, HALF_WIDE), "wall")
+	Architecture.ramp(trim, RAMP_FOOT, RAMP_TOP, RAMP_HEIGHT, HALF_WIDE - RAMP_WIDE, HALF_WIDE, DECK_LENGTH, color)
+	Architecture.ramp(trim, RAMP_FOOT, RAMP_TOP, RAMP_HEIGHT, -HALF_WIDE, -inner, DECK_LENGTH, color)
+	Architecture.route(trim, span, RAMP_HEIGHT, inner, HALF_WIDE)
 end
 
 -- A heavy analog control desk against the end wall: a sloped panel of faded switches and a few lamps
@@ -201,109 +183,19 @@ local function controlDesk(g, wall: CFrame, width: number, color: Color3)
 		end
 	end
 	-- A dead gauge panel standing on the back of it.
-	Kit.decor(g:block(v(width * 0.8, 2.2, 0.4), wall * CFrame.new(0, 5.4, -0.25), g:vary(body, 0.04), M.Metal))
+	g:block(v(width * 0.8, 2.2, 0.4), wall * CFrame.new(0, 5.4, -0.25), g:vary(body, 0.04), M.Metal)
 	for dial = 0, 2 do
 		Kit.decor(g:cylinder(wall * CFrame.new(-width * 0.25 + dial * width * 0.25, 5.5, -0.48) * CFrame.Angles(0, math.pi / 2, 0), 0.08, 1.1, Color3.fromRGB(196, 188, 164), M.SmoothPlastic))
 	end
 end
 
--- An oxidised metal crate standing on the floor at base (its bottom middle).
-local function crate(g, base: Vector3, size: number, turn: number)
-	local color, material = g:surface("rust")
-	local frame = CFrame.new(base + v(0, size / 2, 0)) * CFrame.Angles(0, turn, 0)
-	g:dirty(g:block(v(size, size, size), frame, color, material), "block")
-	-- Its banding.
-	for _, y in { -size * 0.3, size * 0.3 } do
-		Kit.decor(g:block(v(size + 0.1, 0.25, size + 0.1), frame * CFrame.new(0, y, 0), GIRDER, M.Metal))
-	end
-end
-
--- A heavy rubber cable lying slack on the floor from a to b (both at floor height): it wanders side to side
--- in lazy bends and never runs straight (River: no taut lines). coil ends it in a loose coil at b.
--- Built from short lengths of round cable, which you walk and shoot through.
-local function snake(g, a: Vector3, b: Vector3, thick: number, coil: boolean)
-	local along = b - a
-	local length = along.Magnitude
-	local side = along.Unit:Cross(Vector3.yAxis)
-	local points = {}
-	local steps = math.max(8, math.ceil(length / 1.5))
-	local swing1, swing2 = g:range(2, 4.5), g:range(0.8, 2)
-	local bends1, bends2 = g:range(1.2, 2.4), g:range(3, 5.5)
-	local phase1, phase2 = g:range(0, 6.28), g:range(0, 6.28)
-	for step = 0, steps do
-		local t = step / steps
-		local ease = math.max(math.sin(t * math.pi), 0) ^ 0.6 -- the ends stay where they're asked to
-		local off = (math.sin(t * bends1 * 6.28 + phase1) * swing1 + math.sin(t * bends2 * 6.28 + phase2) * swing2) * ease
-		table.insert(points, a + along * t + side * off)
-	end
-	if coil then
-		local radius = g:range(1.4, 2.4)
-		local centre = b + side * radius
-		local start = math.atan2(-side.Z, -side.X)
-		local turns = g:range(1.6, 2.8)
-		local count = math.ceil(turns * 11)
-		for step = 1, count do
-			local angle = start + step / 11 * 6.28
-			local r = radius * (1 - 0.35 * step / count)
-			table.insert(points, centre + v(math.cos(angle) * r, 0, math.sin(angle) * r))
-		end
-	end
-	local color = g:vary(CABLE, 0.02)
-	for index = 1, #points - 1 do
-		local from, to = points[index] + v(0, thick / 2, 0), points[index + 1] + v(0, thick / 2, 0)
-		local frame = CFrame.lookAt((from + to) / 2, to) * CFrame.Angles(0, math.pi / 2, 0)
-		Kit.decor(g:cylinder(frame, (to - from).Magnitude + thick * 0.6, thick, color, M.SmoothPlastic))
-	end
-end
-
--- The set dressing for one side. The solid things (desk and crates) stand in the dead corner on the spawn's
--- left, away from the ramp, the cover and the lanes; everything else is walked and shot through.
+-- Fixed equipment stays against the end wall, clear of both run-ups.
 local function dressing(g, color: Color3)
 	local endWall = CFrame.lookAt(v(-HALF_LONG, 0, 0), v(-HALF_LONG + 1, 0, 0))
 	controlDesk(g, endWall * CFrame.new(-(HALF_WIDE - 18), 0, 0), 9, color) -- toward -Z, the spawn's left
-	crate(g, v(-HALF_LONG + 3, 0, -HALF_WIDE + 3), 5, 0.1)
-	crate(g, v(-HALF_LONG + 8.5, 0, -HALF_WIDE + 2.6), 4, -0.2)
-	crate(g, v(-HALF_LONG + 3.2, 5, -HALF_WIDE + 3.2), 3.4, 0.5)
-	-- Dead monitors: heaped by the desk and crates, at the back of the cover and at the foot of the ring.
-	local heaps = {
-		{ v(-HALF_LONG + 4, 0, -HALF_WIDE + 16), 5, 3 },
-		{ v(-HALF_LONG + 12, 0, -HALF_WIDE + 6), 4, 3 },
-		{ v(-COVER_X - 3, 0, COVER_HALF - 3), 3, 2 },
-		{ v(-COVER_X - 3, 0, -COVER_HALF + 2), 2, 2 },
-		{ v(-RING - 3, 0, 6), 3, 2.5 },
-		{ v(-4, 0, RING + 3), 3, 2.5 },
-		{ v(-RAMP_TOP + DECK_LENGTH + 3, 0, HALF_WIDE - 4), 4, 3 },
-	}
-	for _, heap in heaps do
-		for _ = 1, heap[2] do
-			deadMonitor(g, heap[1] + v(g:range(-heap[3], heap[3]), 0, g:range(-heap[3], heap[3])))
-		end
-	end
-	-- Thick rubber cables snaking across the floor, from the desk out to the cover, the ring and the far corner.
-	local desk = v(-HALF_LONG + 3, 0, -HALF_WIDE + 18)
-	for _, to in {
-		v(-COVER_X - 2, 0, -6),
-		v(-COVER_X - 2, 0, 5),
-		v(-RING - 4, 0, -10),
-		v(-HALF_LONG + 10, 0, HALF_WIDE - RAMP_WIDE - 3),
-		v(-30, 0, -HALF_WIDE + 3),
-	} do
-		snake(g, desk + v(g:range(0, 2), 0, g:range(-3, 3)), to, g:range(0.3, 0.45), g:chance(0.6))
-	end
-	-- And slung along the walls, out of reach.
-	for _ = 1, 3 do
-		local from = g:range(-HALF_LONG + 2, -30)
-		g:cable(v(from, g:range(24, 31), HALF_WIDE - 0.3), v(from + g:range(18, 28), g:range(24, 31), HALF_WIDE - 0.3), g:range(5, 9), 0.3, CABLE)
-	end
-	for _ = 1, 2 do
-		local from = g:range(-HALF_WIDE + 4, 0)
-		g:cable(v(-HALF_LONG + 0.3, g:range(22, 30), from), v(-HALF_LONG + 0.3, g:range(22, 30), from + g:range(20, 34)), g:range(5, 9), 0.3, CABLE)
-	end
 end
 
--- A shaft of pale warm light falling from far above onto the middle of the ring, like a spotlight from the
--- heavens (River's words). The beams are the shaft you see in the fog; the spotlight is the pool it throws on
--- the floor and on anyone standing in it. It holds steady: FlickerDepth 0 keeps the flicker script off it.
+-- Keep the central pool of light without any hanging geometry.
 local function heavenLight(g)
 	local source = Kit.decor(g:block(v(1, 1, 1), CFrame.new(0, 39, 0), HEAVEN, M.SmoothPlastic))
 	source.Transparency = 1
@@ -350,14 +242,13 @@ function Hex.build(origin: CFrame)
 		local trim = Kit.new(sideFolder, kit.origin, SEED + 20 + index):group("Architecture")
 		Architecture.endWall(trim, HALF_LONG, stripColor(color))
 		Architecture.cover(trim, COVER_X, COVER_HALF, COVER_HEIGHT, color)
-		Architecture.ramp(trim, RAMP_FOOT, RAMP_TOP, RAMP_HEIGHT, HALF_WIDE - RAMP_WIDE, HALF_WIDE, DECK_LENGTH, color)
 		local ring = kit:group("Ring")
 		-- Three of the six: the one facing this spawn's side wall and the two angled toward this spawn.
 		for _, degrees in { 90, 150, 210 } do
 			ringWall(ring, math.rad(degrees), color, trim)
 		end
 		cover(kit:group("Cover"), color)
-		ramp(kit:group("Ramp"))
+		routes(kit:group("Ramp"), trim, color)
 		dressing(kit:group("Dressing"), color)
 		table.insert(spawns, makeSpawn(kit))
 		local console = kit:point(v(-HALF_LONG + 1.5, 0, -12))
