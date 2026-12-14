@@ -491,10 +491,18 @@ function Kit:wet(part: BasePart, tile: number?): BasePart
 end
 
 local function anchorPoint(kit: any, position: Vector3): Attachment
+	-- Keep the endpoints with this build. Terrain survives a match folder being destroyed.
+	if not kit.beamRoot then
+		local root = Kit.decor(kit:block(Vector3.one, CFrame.identity, CABLE_COLOR, M.SmoothPlastic))
+		root.Name = "BeamRoot"
+		root.Transparency = 1
+		kit.beamRoot = root
+	end
 	local attachment = Instance.new("Attachment")
 	-- Pointing down, so a positive curve size makes the beam sag.
-	attachment.CFrame = CFrame.fromMatrix(kit:point(position), Vector3.new(0, -1, 0), Vector3.new(1, 0, 0))
-	attachment.Parent = workspace.Terrain
+	local world = CFrame.fromMatrix(kit:point(position), Vector3.new(0, -1, 0), Vector3.new(1, 0, 0))
+	attachment.CFrame = kit.beamRoot.CFrame:ToObjectSpace(world)
+	attachment.Parent = kit.beamRoot
 	return attachment
 end
 

@@ -965,7 +965,7 @@ local function swayAndBob(dt: number, camera: Camera, aiming: boolean, sprinting
 	bobWeight += (bobGoal - bobWeight) * (1 - math.exp(-dt * 6))
 	sprintWeight += ((if running and not aiming then 1 else 0) - sprintWeight) * (1 - math.exp(-dt * 5))
 	local side = math.sin(bobPhase)
-	local dip = math.abs(math.cos(bobPhase)) -- 1 on each footfall
+	local dip = math.cos(bobPhase) ^ 2 -- zero vertical velocity at both ends of each step
 	local gunName = if shownGun then GunConfig.guns[shownGun].name else ""
 	local bob = CFrame.new(side * BOB_SIDE * bobWeight, -dip * BOB_HEIGHT * bobWeight * (BOB_DIPS[gunName] or 1), 0)
 		* CFrame.Angles(

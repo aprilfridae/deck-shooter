@@ -24,11 +24,11 @@ A walled box, 184 studs long and 104 wide, with plain walls 39 high and a barrel
 - **Roof damage:** the vault is laid in blocks of uneven length. Up to nine ragged breaks (5 to 12 studs in radius, more on one side than the other, none over the crown hole) are open to the fog; blocks round each break hang lower and askew, many are cracked, short bent bars hang from the edges, ribs are broken off there, and rubble lies underneath (it doesn't collide). The bigger breaks near the top let a thin fall of light through. River asked for it to feel like it is falling apart.
 - **Windows are for bullets only (2026-11-11, not tried in Play):** an unseen block fills each ring-wall window (`WindowBlock`, collides but can't be queried), so bodies can't jump into or through them while shots and other rays pass. River was getting stuck inside the walls after they were thickened to 3.5.
 - **Light from above:** a pale warm shaft falls from 190 studs up onto the middle of the ring, with a steady spotlight pooling on the floor (`heavenLight`). River asked for "a spotlight from the heavens".
-- **Fog and light:** `HEX_LIGHTING` and `hexEffects` in `src/client/Outpost.client.luau`: dim dusk in dense blue-green fog.
+- **Fog and light.** Cool blue-green haze with a warmer central pool, a steady light 39 studs above the floor and a 46-degree cone. The active spawn selects the arena whose lamps flicker, including renamed match copies. On arrival the camera faces along the spawn at a six-degree downward tilt.
+- **Industrial detail.** `HexArchitecture` adds cast 01 and 02 signs, vent bays, oculus trim, ring surrounds, landing paint and a dial under the shaft. These details stay outside physics and queries. Both long sides have continuous solid walls for the full length. Cables and light beams use endpoints owned by the map so they go away with it.
 
 All the sizes are constants at the top of `Hex.luau`.
 
-## Not done
+## Checks
 
-- The art pass is unseen. Check first: can you still see the other player across the arena in the fog, do the towers show over the walls, and do the floor cables or monitors look wrong to run through.
-- No chipped edges or rubble on the concrete yet.
+Studio Play covered entry, respawn, the ramp and views from both sides. Check opponent contrast in a live two-player match. The Lune suite checks the rotating map slot, all twelve windows, both walls, numeral orientation, trim and beam cleanup.

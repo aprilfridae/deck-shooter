@@ -228,6 +228,7 @@ type Body = {
 	travel: number,
 	phase: number, -- where the right foot is in its stride, 0 to 1
 	legWeight: number, -- how much the run has the legs, 0 to 1
+	stopDip: number, -- studs of compression as the stride settles
 	runSpeed: number, -- the speed the stride is shaped for
 	goForward: number, -- which way the body is going relative to the way it faces
 	goRight: number,
@@ -313,6 +314,7 @@ local function onCharacter(character: Model)
 		travel = 0,
 		phase = 0,
 		legWeight = 0,
+		stopDip = 0,
 		runSpeed = 0,
 		goForward = 1,
 		goRight = 0,
@@ -426,9 +428,15 @@ local function sampleStance(body: Body, now: number)
 	body.sampledAt = now
 
 	-- The run: on the ground, moving, and not sliding.
-	local running = not airborne and flatSpeed > GunStance.moving and body.character:GetAttribute("MovePose") ~= "Slide"
-	body.legWeight += ((if running then 1 else 0) - body.legWeight) * (1 - math.exp(-dt * LEG_EASE))
+	local grounded = not airborne and body.character:GetAttribute("MovePose") ~= "Slide"
+	local running = grounded and flatSpeed > GunStance.moving
+	local starting = body.legWeight < 0.001
+	body.legWeight, body.stopDip = LegCycle.blend(body.legWeight, body.stopDip, running, grounded, body.runSpeed, dt * LEG_EASE)
 	if running then
+		-- After fully settling, don't start the next step in the old direction.
+		if starting then
+			body.runSpeed = flatSpeed
+		end
 		-- Eased, so a change of speed reshapes the stride over a few frames, not at once.
 		body.runSpeed += (flatSpeed - body.runSpeed) * (1 - math.exp(-dt * TURN_EASE))
 		local advance = flatSpeed * dt / LegCycle.shape(flatSpeed).length
@@ -446,7 +454,7 @@ local function sampleStance(body: Body, now: number)
 		end
 		body.phase = (body.phase + advance) % 1
 		local going = body.root.CFrame:VectorToObjectSpace(Vector3.new(velocity.X, 0, velocity.Z)) / flatSpeed
-		local turn = 1 - math.exp(-dt * TURN_EASE)
+		local turn = if starting then 1 else 1 - math.exp(-dt * TURN_EASE)
 		body.goForward += (-going.Z - body.goForward) * turn
 		body.goRight += (going.X - body.goRight) * turn
 	end
@@ -730,10 +738,10 @@ local function applyRun(body: Body)
 	local tilt, turned = rootShown:ToEulerAnglesYXZ()
 	rootShown = rootShown:Lerp(CFrame.new(0, rootShown.Y, rootShown.Z) * CFrame.fromEulerAnglesYXZ(tilt, turned, 0), weight)
 	local shape = LegCycle.shape(body.runSpeed)
-	local bob = LegCycle.bob(body.phase, shape) * weight
+	local bob = LegCycle.bob(body.phase, shape) * weight - body.stopDip
 	-- The swagger: the hips sway over the planted foot, turn with the stride and drop on the swinging side, and
 	-- the shoulders turn the other way. The head stays facing ahead.
-	local hips = LegCycle.hips(body.phase, shape, body.runSpeed)
+	local hips = LegCycle.hips(body.phase, shape, body.runSpeed, body.goForward)
 	hips.sway *= weight
 	hips.twist *= weight
 	hips.roll *= weight

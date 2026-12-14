@@ -10,6 +10,7 @@
 local CollectionService = game:GetService("CollectionService")
 
 local Kit = require(script.Parent.Kit)
+local Architecture = require(script.Parent.HexArchitecture)
 local Relay = require(script.Parent.Relay)
 
 local M = Enum.Material
@@ -48,6 +49,10 @@ local SPAWN_X = 84
 -- Each side's emergency-light colour: its caps and lamps. Orange for one, teal for the other. River wants
 -- every map lit in teal and orange (no green).
 local SIDES = { Color3.fromRGB(255, 150, 60), Color3.fromRGB(60, 210, 200) }
+-- The warm neon clips to yellow long before the painted orange does.
+local function stripColor(color)
+	return if color == SIDES[1] then Color3.fromRGB(232, 77, 21) else Color3.fromRGB(29, 173, 164)
+end
 local RUST = Color3.fromRGB(128, 66, 34)
 local TOWER = Color3.fromRGB(46, 54, 58) -- the ruined city: dark, so it's a silhouette in the fog
 local GIRDER = Color3.fromRGB(30, 32, 34)
@@ -78,9 +83,14 @@ local function rustBleed(g, at: Vector3, out: Vector3)
 end
 
 -- This side's half of the box: the end wall and half of each side wall, cast in panels.
-local function walls(g, color: Color3)
+local function walls(g, color: Color3, index: number)
 	g:panels("concrete", v(-HALF_LONG - T, -1, -HALF_WIDE - T), v(-HALF_LONG, WALL_HEIGHT, HALF_WIDE + T), 16, "wall")
 	g:panels("concrete", v(-HALF_LONG, -1, HALF_WIDE), v(0, WALL_HEIGHT, HALF_WIDE + T), 16, "wall")
+	-- Groups share the side RNG. Isolate the missing return so panel weathering can't
+	-- move the existing rebar, dressing or cables.
+	local repair = Kit.new(g.parent, g.origin, SEED + 10 + index)
+	repair:panels("concrete", v(-HALF_LONG, -1, -HALF_WIDE - T), v(0, WALL_HEIGHT, -HALF_WIDE), 16, "wall")
+	Kit.decor(repair:boxOf("darkConcrete", v(-HALF_LONG + 0.3, WALL_HEIGHT, -HALF_WIDE - T - 0.3), v(0, WALL_HEIGHT + 1.5, -HALF_WIDE + 0.3)))
 	-- A darker band along the top, like a later pour.
 	Kit.decor(g:boxOf("darkConcrete", v(-HALF_LONG - T - 0.3, WALL_HEIGHT, -HALF_WIDE - T - 0.3), v(-HALF_LONG + 0.3, WALL_HEIGHT + 1.5, HALF_WIDE + T + 0.3)))
 	Kit.decor(g:boxOf("darkConcrete", v(-HALF_LONG + 0.3, WALL_HEIGHT, HALF_WIDE - 0.3), v(0, WALL_HEIGHT + 1.5, HALF_WIDE + T + 0.3)))
@@ -91,14 +101,14 @@ local function walls(g, color: Color3)
 		rustBleed(g, v(-HALF_LONG, g:range(14, WALL_HEIGHT - 2), g:range(-HALF_WIDE + 4, HALF_WIDE - 4)), v(1, 0, 0))
 	end
 	-- Emergency lamps high on the walls, in this side's colour.
-	g:lamp(v(-HALF_LONG + 0.5, 19, 0), color, 50, 1.5)
-	g:lamp(v(-HALF_LONG / 2, 21, HALF_WIDE - 0.5), color, 50, 1.5)
-	g:lamp(v(-HALF_LONG + 0.5, 15, -HALF_WIDE + 14), color, 30, 1.1)
+	g:lamp(v(-HALF_LONG + 0.5, 19, 0), color, 50, 1.5).Color = stripColor(color)
+	g:lamp(v(-HALF_LONG / 2, 21, HALF_WIDE - 0.5), color, 50, 1.5).Color = stripColor(color)
+	g:lamp(v(-HALF_LONG + 0.5, 15, -HALF_WIDE + 14), color, 30, 1.1).Color = stripColor(color)
 end
 
 -- One ring wall, its middle RING out from the centre toward angle (radians, from +X toward +Z), with two
 -- windows to shoot through.
-local function ringWall(g, angle: number, color: Color3)
+local function ringWall(g, angle: number, color: Color3, trim)
 	local out = v(math.cos(angle), 0, math.sin(angle))
 	local at = CFrame.lookAt(out * RING, out * (RING + 1)) -- X runs along the wall
 	local function piece(x0: number, x1: number, y0: number, y1: number): BasePart
@@ -108,6 +118,7 @@ local function ringWall(g, angle: number, color: Color3)
 	local half = RING_LENGTH / 2
 	local hole = HOLE_WIDE / 2
 	local centre = half / 2 -- each window sits in the middle of its half of the wall
+	Architecture.ring(trim, at, stripColor(color), half, RING_THICK / 2, centre, hole, HOLE_BOTTOM, HOLE_TOP)
 	piece(-half, half, 0, HOLE_BOTTOM)
 	piece(-half, half, HOLE_TOP, RING_HEIGHT)
 	piece(-half, -centre - hole, HOLE_BOTTOM, HOLE_TOP)
@@ -126,7 +137,7 @@ local function ringWall(g, angle: number, color: Color3)
 		glass.CastShadow = false
 	end
 	-- A thin lit strip along the top, so you know whose side you're on.
-	g:neon(v(RING_LENGTH - 1, 0.12, 0.3), at * CFrame.new(0, RING_HEIGHT + 0.06, 0), color)
+	g:neon(v(RING_LENGTH - 1, 0.12, 0.3), at * CFrame.new(0, RING_HEIGHT + 0.06, 0), stripColor(color))
 	-- Bars left sticking out of the top where the pour stopped.
 	for _ = 1, 3 do
 		local x = g:range(-half + 1, half - 1)
@@ -138,7 +149,7 @@ end
 -- The slab of cover in front of the spawn.
 local function cover(g, color: Color3)
 	concrete(g, v(-COVER_X - 1, 0, -COVER_HALF), v(-COVER_X + 1, COVER_HEIGHT, COVER_HALF), "wall")
-	g:neon(v(0.3, 0.12, COVER_HALF * 2 - 1), CFrame.new(-COVER_X, COVER_HEIGHT + 0.06, 0), color)
+	g:neon(v(0.3, 0.12, COVER_HALF * 2 - 1), CFrame.new(-COVER_X, COVER_HEIGHT + 0.06, 0), stripColor(color))
 	rustBleed(g, v(-COVER_X - 1, COVER_HEIGHT - 1, g:range(-8, 8)), v(-1, 0, 0))
 	rustBleed(g, v(-COVER_X + 1, COVER_HEIGHT - 1.5, g:range(-8, 8)), v(1, 0, 0))
 end
@@ -349,7 +360,7 @@ local function skyline(g, colors: { Color3 })
 		for _ = 1, g.random:NextInteger(1, 4) do
 			local face = if g:chance(0.5) then 1 else -1
 			local at = frame * CFrame.new(face * (wide / 2 + 0.4), body * g:range(0.6, 0.95), g:range(-deep, deep) * 0.4)
-			g:neon(v(1, 3, 2.2), at, colors[g.random:NextInteger(1, #colors)])
+			g:neon(v(1, 3, 2.2), at, stripColor(colors[g.random:NextInteger(1, #colors)]))
 		end
 	end
 end
@@ -358,9 +369,9 @@ end
 -- heavens (River's words). The beams are the shaft you see in the fog; the spotlight is the pool it throws on
 -- the floor and on anyone standing in it. It holds steady: FlickerDepth 0 keeps the flicker script off it.
 local function heavenLight(g)
-	local source = Kit.decor(g:block(v(1, 1, 1), CFrame.new(0, 59, 0), HEAVEN, M.SmoothPlastic)) -- a spotlight reaches 60 at most
+	local source = Kit.decor(g:block(v(1, 1, 1), CFrame.new(0, 39, 0), HEAVEN, M.SmoothPlastic))
 	source.Transparency = 1
-	local light = g:light(source, "SpotLight", { Face = Enum.NormalId.Bottom, Angle = 30, Range = 60, Brightness = 9, Shadows = true, Color = HEAVEN })
+	local light = g:light(source, "SpotLight", { Face = Enum.NormalId.Bottom, Angle = 46, Range = 60, Brightness = 3.6, Shadows = true, Color = HEAVEN })
 	light:SetAttribute("FlickerDepth", 0)
 	-- Twice over, a narrow core inside a wide fall, so it's bright down the middle and soft at the edge.
 	g:shaft(v(0, 190, 0), v(0, 0.2, 0), 8, HEAVEN)
@@ -511,10 +522,12 @@ local Hex = {}
 function Hex.build(origin: CFrame)
 	local folder = Instance.new("Folder")
 	folder.Name = "Hex"
+	folder:SetAttribute("HexArena", true)
 	local base = Kit.new(folder, origin, SEED)
-	base:floor("floor", v(-HALF_LONG - T, -2, -HALF_WIDE - T), v(HALF_LONG + T, 0, HALF_WIDE + T), true)
+	local _, paint = base:floor("floor", v(-HALF_LONG - T, -2, -HALF_WIDE - T), v(HALF_LONG + T, 0, HALF_WIDE + T), true)
 	skyline(base:group("Skyline"), SIDES)
 	roof(base:group("Roof"))
+	Architecture.oculus(base:group("Architecture"), WALL_HEIGHT + HALF_WIDE, ROOF_HOLE)
 	heavenLight(base:group("HeavenLight"))
 	local spawns, terminals = {}, {}
 	for index, color in SIDES do
@@ -522,11 +535,15 @@ function Hex.build(origin: CFrame)
 		sideFolder.Name = "Side" .. index
 		sideFolder.Parent = folder
 		local kit = Kit.new(sideFolder, origin * CFrame.Angles(0, (index - 1) * math.pi, 0), SEED + index)
-		walls(kit:group("Walls"), color)
+		walls(kit:group("Walls"), color, index)
+		local trim = Kit.new(sideFolder, kit.origin, SEED + 20 + index):group("Architecture")
+		Architecture.bays(trim, HALF_LONG, HALF_WIDE, WALL_HEIGHT, (HALF_LONG + T) / (ROOF_RIBS + 0.5), stripColor(color), index)
+		Architecture.cover(trim, COVER_X, COVER_HALF, COVER_HEIGHT, color, index)
+		Architecture.ramp(trim, RAMP_FOOT, RAMP_TOP, RAMP_HEIGHT, HALF_WIDE - RAMP_WIDE, HALF_WIDE, DECK_LENGTH, color)
 		local ring = kit:group("Ring")
 		-- Three of the six: the one facing this spawn's side wall and the two angled toward this spawn.
 		for _, degrees in { 90, 150, 210 } do
-			ringWall(ring, math.rad(degrees), color)
+			ringWall(ring, math.rad(degrees), color, trim)
 		end
 		cover(kit:group("Cover"), color)
 		ramp(kit:group("Ramp"))
@@ -535,6 +552,7 @@ function Hex.build(origin: CFrame)
 		local console = kit:point(v(-HALF_LONG + 1.5, 0, -12))
 		table.insert(terminals, Relay.buildTerminal(sideFolder, console, kit:frame(CFrame.new()).RightVector, "OUTPOST"))
 	end
+	Architecture.layout(paint, SIDES)
 	folder.Parent = workspace
 	return { folder = folder, spawns = spawns, terminals = terminals }
 end
