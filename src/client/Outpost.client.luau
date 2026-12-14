@@ -29,8 +29,8 @@ local VERTICAL_FILL = 0.86
 -- A dim blue evening, so the monitors' glow carries the room (River wanted it to feel wired, like a room
 -- full of old screens at night). It was a grey morning at ClockTime 8.
 local OUTPOST_LIGHTING = {
-	Ambient = Color3.fromRGB(57, 65, 80),
-	OutdoorAmbient = Color3.fromRGB(111, 130, 149),
+	Ambient = Color3.fromRGB(76, 74, 70),
+	OutdoorAmbient = Color3.fromRGB(139, 145, 150),
 	Brightness = 1,
 	ClockTime = 17.1,
 	EnvironmentDiffuseScale = 0.45,
@@ -53,8 +53,8 @@ local RELAY_LIGHTING = {
 }
 -- Late light between the apartment blocks. Keep the foreground cooler than the haze.
 local HEX_LIGHTING = {
-	Ambient = Color3.fromRGB(86, 100, 124),
-	OutdoorAmbient = Color3.fromRGB(138, 160, 173),
+	Ambient = Color3.fromRGB(98, 99, 103),
+	OutdoorAmbient = Color3.fromRGB(155, 157, 156),
 	Brightness = 1.6,
 	ClockTime = 16.85,
 	EnvironmentDiffuseScale = 0.5,
@@ -112,9 +112,8 @@ local outpostEffects = {
 		Saturation = -0.12,
 		Contrast = 0.07,
 		Brightness = -0.03,
-		TintColor = Color3.fromRGB(208, 222, 248),
+		TintColor = Color3.fromRGB(251, 248, 241),
 	}),
-	effect("BloomEffect", { Intensity = 0.22, Size = 16, Threshold = 1.4 }),
 }
 
 local relayEffects = {
@@ -138,21 +137,20 @@ local relayEffects = {
 
 local hexEffects = {
 	effect("Atmosphere", {
-		Density = 0.43,
+		Density = 0.36,
 		Offset = 0,
 		Color = Color3.fromRGB(175, 165, 155),
 		Decay = Color3.fromRGB(90, 104, 122),
 		Glare = 0,
-		Haze = 3.6,
+		Haze = 2.1,
 	}),
 	effect("Sky", { CelestialBodiesShown = false, StarCount = 0 }),
 	effect("ColorCorrectionEffect", {
 		Saturation = -0.09,
 		Contrast = 0.04,
 		Brightness = 0.005,
-		TintColor = Color3.fromRGB(236, 246, 255),
+		TintColor = Color3.fromRGB(255, 250, 242),
 	}),
-	effect("BloomEffect", { Intensity = 0.42, Size = 24, Threshold = 1.25 }),
 }
 
 local yardEffects = {

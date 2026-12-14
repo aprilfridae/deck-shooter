@@ -59,31 +59,6 @@ def build(b):
         plate(length/2,0,.33,length,.47,.13,'chrome')
         plate(length+.79,0,-.55,2.22,.33,.53,'rust',.58)
 
-    # One hinge remains on the crossarm. A safety tether arrests the other end.
-    pivot = (47,22,29.6)
-    box((47,23.6,30.3),(.64,4.6,.57),'metal')
-    rod((47,25,33),(47,21.7,30.3),.17,'rust')
-    box(pivot,(.74,.68,1.13),'rust')
-    pt, plate = frame(pivot,.33)
-    plate(5,0,-1.96,12,.48,4,'dark')
-    plate(5,-.25,-1.96,11.65,.09,3.63,'blue')
-    for x in (0,10):
-        plate(x,.28,-1.79,.33,.33,4.65,'metal')
-        rod(pt(x,-.42,0),pt(x,.59,0),.23,'chrome')
-    rod(pt(10,.48,.08),near(10,-.52,.25),.095,'cable')
-    for z in (-.13,-3.8):
-        plate(5,-.28,z,12,.19,.15,'chrome')
-    # Geometric numerals keep their baseline on the tilted panel.
-    for x in (1.2,3.9):
-        for z in (-.74,-3.16):
-            plate(x,-.32,z,1.93,.08,.36,'white')
-        for dx in (-.81,.81):
-            plate(x+dx,-.32,-1.95,.34,.08,2.43,'white')
-    plate(3.9,-.32,-1.95,1.65,.08,.33,'white')
-    plate(8,-.32,-1.95,4.88,.09,2.86,'dark')
-    for i in range(5):
-        plate(6.33+i*.83,-.38,-1.95,.41,.07,2.75,'paint',.34)
-
     # Service loop between torn clamps and a second, severed insulated lead.
     start, end = (45,24.13,31), near(11,-.72,-.74)
     box(start,(.52,.44,.62),'metal')

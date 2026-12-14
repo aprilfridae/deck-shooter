@@ -51,7 +51,7 @@ The map is point-symmetric. One side is built, then the same build runs again tu
 
 - **Lighting while you're on the map:** a dense teal Atmosphere (Density 0.55, Haze 2.4), no sun or sky, morning light at clock time 9.5, a cool colour grade and bloom so the lightboxes glow. All of it is in `RELAY_LIGHTING` and `relayEffects` at the top of `Outpost.client.luau`, and it's the first thing to tune if the far tower is too clear or too hidden.
 - **Particles:** slow fog wisps drift under the bridge and snow falls over each tower.
-- **Signs** are drawn by the client like the Outpost's: lightbox `RELAY` signs over the entrances, a `RELAY 04` banner on each stem.
+- **Signs** are drawn by the client by the shared Outpost script: lightbox `RELAY` signs over the entrances, a `RELAY 04` banner on each stem.
 
 ## Numbers
 

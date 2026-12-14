@@ -7,7 +7,7 @@ H:\blener\blender.exe --background --factory-startup --disable-autoexec --python
 lune run tests/run.luau
 ```
 
-Use one stud per Blender unit. Blender coordinates (x, y, z) become Studio (x, z, -y) relative to the arena origin. The last collection in each file approximates the server collision shell for preview. The game keeps the actual shell, its triggers, weather, physics and props. Blender uses bevels, procedural surfaces and Cycles lighting. Studio uses the exported box and cylinder transforms with native materials and surface lettering. No mesh or texture upload is required.
+Use one stud per Blender unit. Blender coordinates (x, y, z) become Studio (x, z, -y) relative to the arena origin. The last collection in each file approximates the server collision shell for preview. The game keeps the actual shell, its triggers, weather, physics and props. Blender uses bevels, procedural surfaces and Cycles lighting. Studio uses the exported box and cylinder transforms with eight packaged material variants and native materials. Both scenes omit signage and emissive trim. The texture IDs are in default.project.json.
 
 - Hex uses `hex_district.py` for the city and `collapse.py` for the broken rail span.
 - The Outpost uses `outpost_district.py` for the exchange and `harbor.py` for the waterfront.

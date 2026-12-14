@@ -80,7 +80,7 @@ local function dress(ghost: Model)
 			item.CanTouch = false
 			item.CastShadow = false
 			item.CollisionGroup = BODY_GROUP
-			item.Material = Enum.Material.Neon
+			item.Material = Enum.Material.SmoothPlastic
 		end
 	end
 	local humanoid = ghost:FindFirstChildOfClass("Humanoid")

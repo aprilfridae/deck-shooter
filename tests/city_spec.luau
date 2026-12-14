@@ -11,6 +11,7 @@ end
 
 describe("Blender city", function()
 	local kit = loadCity("Kit")
+	local profiles = require("@lune/serde").decode("json", fs.readFile("default.project.json")).tree.MaterialService.MeridianFinishes
 	it("discards a cancelled batch and rebuilds on immediate return", function()
 		local world = r.Instance.new("Folder")
 		local hub = r.Instance.new("Folder")
@@ -61,6 +62,10 @@ describe("Blender city", function()
 		world:Destroy()
 	end)
 	for _, name in { "Hex", "Outpost" } do
+		it("exports " .. name .. " without sign lettering", function()
+			local data = loadCity(name)
+			expect(data.geometry:match("\nT[^ ]+ ")).toBeNil()
+		end)
 		it("builds " .. name .. " in a rotated slot without adding gameplay surfaces", function()
 			local data = loadCity(name)
 			local parent = r.Instance.new("Folder")
@@ -68,6 +73,11 @@ describe("Blender city", function()
 			local count = 0
 			for line in data.geometry:gmatch("[^\n]+") do
 				local p = kit.part(data.materials, line, origin)
+				expect(p.Material == r.Enum.Material.Neon).toBe(false)
+				if p.MaterialVariant ~= "" then
+					local profile = profiles[p.MaterialVariant]["$properties"]
+					expect(profile.BaseMaterial).toBe(p.Material.Name)
+				end
 				local fields = line:split(" ")
 				local position = r.Vector3.new(tonumber(fields[3]), tonumber(fields[4]), tonumber(fields[5])) / 100
 				expect((origin:PointToObjectSpace(p.CFrame.Position) - position).Magnitude < 0.01).toBe(true)

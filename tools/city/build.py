@@ -13,14 +13,14 @@ palette = {
     'limestone': ('b6ac97','Limestone'), 'rust': ('904b32','CorrodedMetal'),
     'metal': ('53616a','Metal'), 'chrome': ('98a6a6','Metal'),
     'glass': ('264253','SmoothPlastic'), 'dark': ('19242a','Metal'),
-    'teal': ('18a99f','Neon'), 'amber': ('ed591a','Neon'),
-    'white': ('e1dcc4','SmoothPlastic'), 'lit': ('bf8956','Neon'),
+    'teal': ('43605e','Metal'), 'amber': ('996142','Metal'),
+    'white': ('e1dcc4','Metal'), 'lit': ('d9b88d','SmoothPlastic'),
     'brick': ('885143','Brick'), 'tar': ('393b3e','Asphalt'),
     'paint': ('d69044','Concrete'), 'cable': ('1b1a1b','Rubber'),
-    'water': ('4e6771','SmoothPlastic'), 'tile': ('839398','Marble'),
-    'ceramic': ('dad5c6','Marble'), 'blue': ('2b5161','Metal'),
-    'ochre': ('b35730','Metal'), 'frost': ('5a9da7','Neon'),
-    'opal': ('958c73','Neon'),
+    'water': ('4e6771','SmoothPlastic'), 'tile': ('839398','CeramicTiles'),
+    'ceramic': ('dad5c6','Metal'), 'blue': ('2b5161','Metal'),
+    'ochre': ('b35730','Metal'), 'frost': ('89989a','SmoothPlastic'),
+    'opal': ('e2d6ba','SmoothPlastic'),
 }
 def material(name):
     hexc, kind = palette[name]
@@ -32,44 +32,12 @@ def material(name):
     bs = t.nodes.get('Principled BSDF')
     bs.inputs['Base Color'].default_value = rgb
     bs.inputs['Roughness'].default_value = 0.65
-    if kind=='Neon':
+    if name in ('lit', 'opal'):
         bs.inputs['Emission Color'].default_value = rgb
-        bs.inputs['Emission Strength'].default_value = 3.2
+        bs.inputs['Emission Strength'].default_value = 0.65
         return m
-    if name in ('glass','water'):
-        bs.inputs['Metallic'].default_value = .65
-        bs.inputs['Roughness'].default_value = .17
-        return m
-    if kind=='Metal':
-        bs.inputs['Metallic'].default_value = .54
-        bs.inputs['Roughness'].default_value = .34
-    tex = t.nodes.new('ShaderNodeTexCoord')
-    tex.location = (-1100,0)
-    scale = t.nodes.new('ShaderNodeVectorMath')
-    scale.operation='MULTIPLY'
-    scale.inputs[1].default_value=(1,1,.32)
-    scale.location=(-900,0)
-    t.links.new(tex.outputs['Object'],scale.inputs[0])
-    noise = t.nodes.new('ShaderNodeTexNoise')
-    noise.location=(-680,0)
-    noise.inputs['Scale'].default_value = 1.9
-    noise.inputs['Detail'].default_value = 7
-    noise.inputs['Roughness'].default_value = .76
-    t.links.new(scale.outputs[0],noise.inputs[0])
-    ramp=t.nodes.new('ShaderNodeValToRGB')
-    ramp.location=(-400,140)
-    for e,v,f in zip(ramp.color_ramp.elements,[.29,.68],[.26,1.28]):
-        e.position=v
-        e.color=tuple(a*f for a in rgb[:3])+(1,)
-    t.links.new(noise.outputs[0],ramp.inputs[0])
-    t.links.new(ramp.outputs[0],bs.inputs['Base Color'])
-    bump=t.nodes.new('ShaderNodeBump')
-    bump.location=(-300,-160)
-    bump.inputs['Strength'].default_value=.32
-    bump.inputs['Distance'].default_value=.047
-    t.links.new(noise.outputs[0],bump.inputs['Height'])
-    t.links.new(bump.outputs[0],bs.inputs['Normal'])
-    return m
+    from finishes import finish
+    return finish(m, name, kind, rgb)
 
 cube = [Vector((x,y,z))*.5 for z in (-1,1) for y in (-1,1) for x in (-1,1)]
 quads = [(0,2,3,1),(4,5,7,6),(0,1,5,4),(3,2,6,7),(2,0,4,6),(1,3,7,5)]
@@ -111,20 +79,6 @@ class District:
         d=Vector(b)-Vector(a)
         if d.length>.01:
             self.add((Vector(a)+Vector(b))*.5,(d.length,2*r,2*r),mat,d.to_track_quat('X','Z').to_euler(),'C')
-    def sign(self,pos,width,height,text,mat,rz=0):
-        curve=bpy.data.curves.new(text,'FONT')
-        curve.body=text
-        curve.align_x='CENTER'
-        curve.align_y='CENTER'
-        curve.extrude=.009
-        curve.materials.append(self.mats[mat])
-        obj=bpy.data.objects.new(text,curve)
-        bpy.context.collection.objects.link(obj)
-        obj.location=pos
-        obj.rotation_euler=(math.pi/2,0,rz)
-        obj.scale=(min(height,width/max(1,len(text)*.62)),)*3
-        if self.export:
-            self.record('T'+text.replace(' ','_'),mat,pos,(width,.04,height),Euler((0,0,rz)))
     def finish(self,name):
         groups={}
         for (g,m),(vs,fs) in self.geo.items():

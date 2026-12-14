@@ -10,7 +10,7 @@ A clean, graphic HUD led by type, set in River's two fonts: KH Interference for 
 
 ## Image fonts
 
-Roblox can't import font files, so `TextLabel` can't use these fonts. Text is drawn from images instead: each font style becomes a sheet of its letters, and `TypeLabel` places a piece of the sheet for each character. The HUD, the title screen and the Outpost's signs and screens all use it.
+Roblox can't import font files, so `TextLabel` can't use these fonts. Text is drawn from images instead: each font style becomes a sheet of its letters, and `TypeLabel` places a piece of the sheet for each character. The HUD, the title screen and the Outpost's screens all use it.
 
 | Style | Font | Characters | Source size |
 | --- | --- | --- | --- |

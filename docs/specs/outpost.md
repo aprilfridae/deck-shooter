@@ -2,7 +2,7 @@
 
 **Status:** step 1, the place itself, is built. River confirmed the floors, textures and lamp shadows in Play on 2026-11-05. The Market stall opens the packs menu, and the Credits line and the Loadout page are in the Outpost menu (`outpost-ui.md`). Checked against the code on 2026-11-07.
 
-**Code:** `src/server/Outpost/` builds it when the server starts: `Kit.luau` has the building helpers, `Map.luau` the layout, and `Outpost.server.luau` the zones and travel. `src/client/Outpost.client.luau` applies the lighting and draws the sign and screen text.
+**Code:** `src/server/Outpost/` builds it when the server starts: `Kit.luau` has the building helpers, `Map.luau` the layout, and `Outpost.server.luau` the zones and travel. `src/client/Outpost.client.luau` applies the lighting and draws the screen text.
 
 ## Goal
 
@@ -12,21 +12,21 @@ Reference board: River's Pinterest board "the-outpost", downloaded to `H:\outpos
 
 ## Decisions from River
 
-- Amber is for world lights only. Signs and screens use the palette (`Palette.luau`).
-- Every sign in the Outpost is Deep Navy with Bone text and no outline. No other colours.
-- The stalls have no neon. Their strips and signs are matte, lit by ordinary lights that stay steady. A walk-up flicker and a distance fade were tried and removed. Anything laid over a sign's face has to be drawn with its text: thin strips 0.08 studs off the face vanished into it at a distance, which was the real cause of the glow cutting off.
+- The clock, stalls and floor markings guide players. There are no signs, mounting boards or neon strips. Keep interaction prompts and working CRTs.
+- MeridianFinishes in MaterialService supplies concrete, paving and metal variants. The walking surface retains its original physical properties.
+- Neutral late daylight and warm practical lamps light the concourse.
 - Loadout and Credits are GUI features, not places: the Loadout page and the Credits line in the Outpost menu.
 - Rain around the camera was tried and removed, because the drops passing the camera looked wrong.
 
 ## Look
 
-Meridian Exchange is a working station above a flooded harbor. The suspended four-faced tide clock is a fixed landmark over the rain shaft. Route boards, dock shutters, platform lighting and marked paths link the market, matchmaking, side galleries and customs passage. The original interaction points remain. See the [Blender workflow](../../tools/city/README.md).
+Meridian Exchange is a working station above a flooded harbor. The suspended four-faced tide clock is a fixed landmark over the rain shaft. Dock shutters, platform lighting and marked paths link the market, matchmaking, side galleries and customs passage. The original interaction points remain. See the [Blender workflow](../../tools/city/README.md).
 
 - **Air:** a teal-grey haze inside the building.
 - **Light:** cold, washed-out daylight, with warm amber lamps, bulbs and doorways as the main warm light.
 - **Surfaces:** weathered concrete, rusted orange steel, cracked tile and wet ground. Each floor is one smooth slab with grime, hairline cracks and (on wet floors) puddles drawn over it at a large scale, so nothing visibly repeats. Worn paint: drains, covers and oil stains. Walls are cut into panels with grime and water-streak overlays, mixed with plaster.
 - **Detail:** cables strung overhead, a catwalk.
-- Roblox has no screen-space reflections, so puddles look wet and shiny but don't mirror the signs.
+- Roblox has no screen-space reflections, so puddles look wet and shiny but do not mirror the hall.
 
 ## Layout
 
@@ -38,8 +38,8 @@ The Outpost is built at (4000, 0, 0), far from the test room at the world's orig
 | West and East Halls | Players spawn in the East Hall at x 45 and z 66, facing the main hall. The main hall's shape again, turned sideways and joined to either side of it at z 66, with their barrel vaults meeting the main vault on clean diagonal creases. Each has low walls to vault, crates and oil drums. The East Hall has a door in its far end wall to the test range corridor. |
 | Windows | 12 glazed steel-framed windows: 4 in the main hall and 4 in each side hall, each letting in a little grey light. The glass is solid. |
 | Outside | Sea level is 0. A low breakwater leaves the port cranes, grounded ferry and flooded skyline visible from the windows. |
-| Matchmaking booth | A market stall against the main hall's south wall, opposite the Market: scaffold frame, corrugated walls, a ragged navy and Bone awning, junk on a railed roof, cables to the walls and warm light inside. Three screens on its back wall, a `MATCHMAKING` sign and a short `PLAY` sign hung off its corner. Its prompt says "Soon" and does nothing yet. |
-| Market | The same stall at the far end of the hall, with shelves of blank navy and Bone cards, a `MARKET` sign and a short `CARDS` sign. Its prompt opens the packs menu until the player market exists. |
+| Matchmaking booth | A market stall against the main hall's south wall, opposite the Market: scaffold frame, corrugated walls, a ragged navy and Bone awning, junk on a railed roof, cables to the walls and warm light inside. Three screens sit on its back wall. The interaction prompt identifies the booth. |
+| Market | The same stall at the far end of the hall, with shelves of blank navy and Bone cards. The interaction prompt identifies the stall. |
 | Test Range corridor | Flooded tiled corridor off the far end of the East Hall, 16 wide and 13 tall, through a 12-wide doorway, with fluorescent ceiling lights and lift doors. The doors' prompt (hold 0.4s) takes you to the test room. |
 
 Movement matters here too: low walls to vault, a catwalk overhead.
@@ -51,7 +51,7 @@ Movement matters here too: low walls to vault, a catwalk overhead.
 - The lift doors lead to the test room. A Deep Navy terminal 9 studs from the test room's spawn, with an `OUTPOST` sign, leads back. One 9 studs the other way, signed `RELAY 1V1`, leads to the Relay map, and a terminal in each Relay lobby leads back to the Outpost.
 - Travel has a 1s cooldown. The server gives the movement check 1s of grace first, then reloads the character at the other spawn.
 - You wear your own Roblox avatar in the Outpost and the game's soldier body (attribute `SoldierRig`) everywhere else. The server moves `StarterCharacter` to `ServerStorage` at startup, turns off `CharacterAutoLoads`, and puts it back in `StarterPlayer` only while loading a character outside the Outpost. It also handles respawns.
-- You leave a soft glowing blur in the Outpost that only you can see: up to 24 barely visible neon copies of your whole body, one every frame at 60 fps while you move, each nudged up to 0.12 studs so their edges melt together, fading from Deep Navy to Bone over 0.22s.
+- You leave a soft motion trail in the Outpost that only you can see: up to 24 barely visible matte copies of your whole body, one every frame at 60 fps while you move, each nudged up to 0.12 studs so their edges melt together, fading from Deep Navy to Bone over 0.22s.
 - Getting below the floors or more than 320 studs out sends the player back to the spawn. The server checks every 0.25s.
 
 ## Safe zone
@@ -75,10 +75,10 @@ Everything works as normal in the test room.
 - **Map:** parts and terrain, built by a server script at startup, like the test room.
 - **Cables and the skylight's light shaft:** `Beam`s, which cost no parts. The shaft is a round cone of soft columns.
 - **Skylight rain:** rain streaks that always stand upright, whichever way you look.
-- **Sign and screen text:** the server tags parts `OutpostSign` and `OutpostScreen` with attributes (text, style, colours). The client draws them with the HUD's image fonts on a `SurfaceGui` that ignores the scene's light.
-- **Lighting:** while you're in the Outpost, the client applies its preset (fog, sky, colour correction, bloom) and takes out the place's own Atmosphere, Sky, Bloom, Blur, ColorCorrection, DepthOfField and SunRays effects, including the group place's `Bloom`. In the test room it puts them back. The group place's `ColorGrading` isn't on that list, so it stays on in the Outpost; that's going by the local export in `assets/models/`, which is a `ColorGradingEffect`. The group's place uses `LightingStyle` Soft (read on 2026-11-05, recorded in `tools/build-place.luau`), and River confirmed the lamp shadows work.
+- **Screen text.** The client draws tagged OutpostScreen monitors with the HUD image fonts. The shared sign renderer remains available in other zones.
+- **Lighting:** while you're in the Outpost, the client applies its preset (fog, sky, colour correction, no bloom) and takes out the place's own Atmosphere, Sky, Bloom, Blur, ColorCorrection, DepthOfField and SunRays effects, including the group place's `Bloom`. In the test room it puts them back. The group place's `ColorGrading` isn't on that list, so it stays on in the Outpost; that's going by the local export in `assets/models/`, which is a `ColorGradingEffect`. The group's place uses `LightingStyle` Soft (read on 2026-11-05, recorded in `tools/build-place.luau`), and River confirmed the lamp shadows work.
 - **Textures:** the drip, grime, water-streak, crack and puddle images are Fridae Studios group assets, with their ids in `src/shared/Guns/OutpostAssets.luau`. Puddles and paint are drawn on the floor rather than built from parts, so they can't flicker against it. Floor slabs are turned so their front face points up, which fixes where painted marks land.
-- **Wired look (2026-11-10):** River wanted the Outpost to feel retro-futurist and wired: rooms full of old CRTs and cables. Each side hall has banks of stacked beige CRT monitors and server towers between its pilasters, and the West Hall's end wall a big one 30 wide and 15 tall (`Wired.luau`). Most screens scroll made-up code (`CodeLines.luau`, tested), some hum a blank blue, a few are off; tower lights blink (`OutpostWired.client.luau`, only screens within 90 studs, only in the Outpost). Cables run from the banks up into the vault, hang loose with drives and boards on the ends, and cross the floor. One blue light per bank. The lighting is a dim blue evening (ClockTime 18.4) so the screens carry the room.
+- **Wired look (2026-11-10):** River wanted the Outpost to feel retro-futurist and wired: rooms full of old CRTs and cables. Each side hall has banks of stacked beige CRT monitors and server towers between its pilasters, and the West Hall's end wall a big one 30 wide and 15 tall (`Wired.luau`). Most screens scroll made-up code (`CodeLines.luau`, tested), some hum a blank blue, a few are off; tower lights blink (`OutpostWired.client.luau`, only screens within 90 studs, only in the Outpost). Cables run from the banks up into the vault, hang loose with drives and boards on the ends, and cross the floor. The evening preset uses ClockTime 17.1.
 - **Flicker:** every light in the Outpost shimmers faintly, and now and then one dips for a moment (`Flicker.luau`, run by `OutpostFlicker.client.luau` a few times a second, only while you are there).
 - **Lights with shadows:** only a few cast shadows: the skylight and the middle corridor panel.
 

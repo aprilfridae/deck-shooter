@@ -7,7 +7,7 @@ views=[((37,-66,12),(-5,-66,19)),((-14,-43,12),(4,-96,19)),((-84,-72,12),(-5,-61
 pi=m.pi
 
 def build(b):
-    box,rod,sign=b.box,b.rod,b.sign
+    box,rod=b.box,b.rod
     b.group='01  Tide clock'
     def polar(a,r,z):
         return r*m.cos(a),-66+r*m.sin(a),z
@@ -72,16 +72,6 @@ def build(b):
                     panel(u,side*17.96,23.1,14,.24,.29,'frost')
                     for offset in (-5,5):
                         panel(u+offset,side*18.97,24.44,.54,1.74,1.44,'metal')
-        # A departure board suspended from each arch. Front faces the crossing.
-        u=24
-        for y in (-7.7,7.7):
-            rod(loc(u,y,24),loc(u,y,42),.12,'cable')
-        panel(u,0,23,1.14,18,4,'dark')
-        panel(u,0,21,1.21,18.1,.22,'chrome')
-        hue='amber' if arm in (0,1) else 'teal'
-        panel(u,0,25,1.23,18.2,.23,hue)
-        for side,text in [(-1,['RANGE  /  03','PLAY  /  01','WEST  /  04','MARKET  /  02'][arm]),(1,'MERIDIAN')]:
-            sign(loc(u+.62*side,0,23),15.6,2.08,text,'white',a+side*pi/2)
         if length>50:
             for u in (47,82,102):
                 for y in (-8,8):
@@ -102,10 +92,11 @@ def build(b):
                     panel(u,side*19.5,20.9,11,.27,.55,'ochre')
                     for dx in (-6,6):
                         rod(loc(u+dx,side*19.6,6),loc(u+dx,side*19.6,22),.22,'chrome')
-                    panel(u,side*19.31,18.5,7,.3,1.9,'dark')
-                    sign(loc(u,side*19.12,18.5),6,1.1,'DOCK  0'+str(i+1),'white',a+(pi if side<0 else 0))
+                    for dx in (-4.6,4.6):
+                        panel(u+dx,side*19.4,13.1,.24,.29,11.2,'chrome')
         else:
             # Painted steel kiosks wrapping the existing market and queue counters.
+            hue='amber' if arm==1 else 'teal'
             d=40 if arm==1 else 38
             for side in (-1,1):
                 panel(d+1.4,side*10,13,2,1.26,14,'blue')
@@ -164,10 +155,8 @@ def build(b):
         box((0,-66+side*43,8),(18,5,4),'metal')
         box((0,-66+side*48,14),(19,1,15),'brick')
         box((0,-66+side*47.4,16),(13,.35,6),'glass')
-        box((0,-66+side*42,19.35),(19,1,2.9),'blue')
-        for x in (-8,8):
-            box((x,-66+side*42.32,15.4),(.54,.7,11.2),'chrome')
-        sign((0,-66+side*41.42,19.35),16,2,'PLAY' if side==1 else 'MARKET','white',0 if side==1 else pi)
+        for x in (-3.25,0,3.25):
+            box((x,-66+side*47.2,16),(.23,.27,6.1),'metal')
         box((side*120,-66,15),(1,40,18),'soot')
         for j in range(3):
             y=-66+(j-1)*9
