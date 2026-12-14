@@ -1,3 +1,4 @@
+local Runner = require(script.Parent.Runner)
 -- The first-person arms: the soldier's own arms and jointed hands, placed part by part from SoldierPose.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -270,6 +271,7 @@ end
 function ViewArms.place(camera: Camera, view: CFrame?)
 	if rig and rig.parts then
 		placeRig(rig, camera, view)
+		Runner.draw(rig.model, "Arms", game:GetService("Players").LocalPlayer)
 	end
 end
 

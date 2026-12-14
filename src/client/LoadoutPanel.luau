@@ -1,4 +1,4 @@
--- The Loadout page: the player's Deck Power Rating, three card slots, and class and rifle.
+-- The Loadout page: Deck Power Rating, three card slots, class, rifle and Runner.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -7,11 +7,13 @@ local CardIndex = require(CardCore:WaitForChild("CardIndex"))
 local Deck = require(CardCore:WaitForChild("Deck"))
 local Guns = ReplicatedStorage:WaitForChild("Guns")
 local GunConfig = require(Guns:WaitForChild("GunConfig"))
+local Palette = require(Guns:WaitForChild("Palette"))
 local CardData = require(script.Parent.CardData)
 local CardFace = require(script.Parent.CardFace)
 local CardGrid = require(script.Parent.CardGrid)
 local MenuPanel = require(script.Parent.MenuPanel)
 local PanelKit = require(script.Parent.PanelKit)
+local PlayerSettings = require(script.Parent.PlayerSettings)
 
 local CLASS_NAMES = { Assault = "ASSAULT", Rusher = "RUSHER", Marksman = "MARKSMAN", Breacher = "BREACHER" }
 
@@ -33,6 +35,15 @@ local CLASS_GAP = 0.008
 local RIFLE_LINE = 0.395
 local RIFLE_TOP = 0.407
 local GUNS_LINE = 0.395
+local RUNNER_LINE = 0.46
+local RUNNER_TOP = 0.472
+local RUNNER_HEIGHT = 0.070
+local RUNNERS = {
+	{ id = "Standard", color = Color3.fromRGB(142, 149, 162) },
+	{ id = "Acid", color = Palette.SignalAcid },
+	{ id = "Ultramarine", color = Color3.fromRGB(19, 46, 212) },
+	{ id = "Vermilion", color = Color3.fromRGB(227, 45, 24) },
+}
 local NEXT_RESPAWN = "NEXT RESPAWN"
 local CORNERS = { Equipped = "EQUIPPED", InDeck = "IN DECK" }
 
@@ -146,6 +157,42 @@ local function loadoutRows(content: Frame, snapshot: any)
 	PanelKit.line(content, `{gunName(primary)} + {gunName(kit.sidearm)}`, RIGHT, GUNS_LINE, true)
 end
 
+local function runnerRow(content: Frame)
+	PanelKit.heading(content, "RUNNER", RUNNER_LINE)
+	local span = PanelKit.RIGHT - PanelKit.MARGIN
+	local width = (span - CLASS_GAP * (#RUNNERS - 1)) / #RUNNERS
+	local row = PanelKit.block(content, PanelKit.MARGIN, RUNNER_TOP, span, RUNNER_HEIGHT, PanelKit.PAPER)
+	local selected: string? = nil
+	local function refresh()
+		local current = PlayerSettings.get().Runner or "Standard"
+		if not row.Parent or current == selected then
+			return
+		end
+		selected = current
+		row:ClearAllChildren()
+		for index, runner in RUNNERS do
+			local x = (index - 1) * (width + CLASS_GAP)
+			local button = PanelKit.button(row, string.upper(runner.id), x, 0, width, RUNNER_HEIGHT, {
+				active = runner.id == current,
+				size = PanelKit.SMALL_SIZE,
+			})
+			button.Name = "Runner" .. runner.id
+			PanelKit.block(button, (width - 0.032) / 2, 0.009, 0.032, 0.008, runner.color)
+			button.Activated:Connect(function()
+				if runner.id ~= selected then
+					PlayerSettings.set({ Runner = runner.id })
+					PlayerSettings.send()
+				end
+			end)
+		end
+	end
+	local connection = PlayerSettings.changed:Connect(refresh)
+	row.Destroying:Connect(function()
+		connection:Disconnect()
+	end)
+	refresh()
+end
+
 local function waiting(snapshot: any): boolean
 	local player = Players.LocalPlayer
 	return CardData.deckWaiting()
@@ -198,6 +245,7 @@ draw = function(content: Frame, chosen: number?)
 		slotCell(content, snapshot, index)
 	end
 	loadoutRows(content, snapshot)
+	runnerRow(content)
 end
 
 function LoadoutPanel.fill(content: Frame)

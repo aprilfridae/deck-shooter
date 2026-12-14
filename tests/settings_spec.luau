@@ -4,6 +4,16 @@ local Settings = require("../src/shared/CardCore/Settings")
 local describe, it, expect = harness.describe, harness.it, harness.expect
 
 describe("Settings", function()
+	it("accepts only the four Runner names and preserves early choices", function()
+		expect(Settings.new().Runner).toBe("Standard")
+		for _, name in { "Standard", "Acid", "Ultramarine", "Vermilion" } do
+			expect(Settings.merge(Settings.new(), { Runner = name }).Runner).toBe(name)
+		end
+		for _, invalid in { "acid", "Unknown", 12, false, {} } do
+			expect(Settings.clean({ Runner = invalid }).Runner).toBe("Standard")
+		end
+	end)
+
 	it("starts on the defaults", function()
 		expect(Settings.new().fieldOfView).toBe(80)
 		expect(Settings.new().keys.sprint).toBeNil()

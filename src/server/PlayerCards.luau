@@ -144,6 +144,7 @@ local function onPlayerAdded(player: Player)
 	end
 
 	profiles[player] = profile
+	player:SetAttribute("Runner", data.settings.Runner)
 	print(`[CardCore] profile loaded for {player.UserId}`)
 	PlayerCards.changed(player)
 	profileLoaded:Fire(player)

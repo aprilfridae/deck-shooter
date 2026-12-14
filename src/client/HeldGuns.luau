@@ -1,3 +1,4 @@
+local Runner = require(script.Parent.Runner)
 -- The gun each soldier body holds in third person, placed where its gun pose puts the hand's gun.
 -- Uses the model in ReplicatedStorage.GunModels named after the gun, sized to the pose file's gun, so the
 -- grip lands in the hand. The magazine and the charging handle (or pump) move on their own in the poses
@@ -223,6 +224,7 @@ end
 function HeldGuns.show(character: Model, gunName: string?, poses: Poses?, pose: Pose?, visible: boolean, moves: Moves?)
 	local current = held[character]
 	if current and current.name ~= gunName then
+		Runner.clear(current.model)
 		current.model:Destroy()
 		held[character] = nil
 		current = nil
@@ -259,6 +261,7 @@ function HeldGuns.show(character: Model, gunName: string?, poses: Poses?, pose: 
 	table.clear(parts)
 	table.clear(frames)
 	current.model.Parent = folder
+	Runner.draw(current.model, "Equipment", game:GetService("Players"):GetPlayerFromCharacter(character))
 end
 
 -- How the gun a body is showing was fitted: its model's middle from the handle, and how many handle studs one of
@@ -283,6 +286,7 @@ end
 function HeldGuns.remove(character: Model)
 	local current = held[character]
 	if current then
+		Runner.clear(current.model)
 		current.model:Destroy()
 		held[character] = nil
 	end
