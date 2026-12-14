@@ -20,7 +20,7 @@ Reference board: River's Pinterest board "the-outpost", downloaded to `H:\outpos
 
 ## Look
 
-A concrete building at sea. Everything you can walk through is indoors, and windows look out on grey water and rocks fading into the fog.
+Meridian Exchange is a working station above a flooded harbor. The suspended four-faced tide clock is a fixed landmark over the rain shaft. Route boards, dock shutters, platform lighting and marked paths link the market, matchmaking, side galleries and customs passage. The original interaction points remain. See the [Blender workflow](../../tools/city/README.md).
 
 - **Air:** a teal-grey haze inside the building.
 - **Light:** cold, washed-out daylight, with warm amber lamps, bulbs and doorways as the main warm light.
@@ -37,7 +37,7 @@ The Outpost is built at (4000, 0, 0), far from the test room at the world's orig
 | Market Hall | Barrel-vaulted concrete hall with a round skylight open to the rain over the middle of the crossing, a catwalk along the east wall, cut across the East Hall's mouth with two hanging plates to jump between (7 studs apart at walking-jump reach, with white take-off edges), and cables across. The gable walls stop just under the roof's outer face, so their stepped corners stay hidden in the shell. The vault's look changes band by band along the hall, not segment by segment, so overlapping segments can't flicker on the end faces. |
 | West and East Halls | Players spawn in the East Hall at x 45 and z 66, facing the main hall. The main hall's shape again, turned sideways and joined to either side of it at z 66, with their barrel vaults meeting the main vault on clean diagonal creases. Each has low walls to vault, crates and oil drums. The East Hall has a door in its far end wall to the test range corridor. |
 | Windows | 12 glazed steel-framed windows: 4 in the main hall and 4 in each side hall, each letting in a little grey light. The glass is solid. |
-| Outside | Terrain sea with its surface at 0 and a ring of rocks at least 35 studs from the building. Seen only through the windows. |
+| Outside | Sea level is 0. A low breakwater leaves the port cranes, grounded ferry and flooded skyline visible from the windows. |
 | Matchmaking booth | A market stall against the main hall's south wall, opposite the Market: scaffold frame, corrugated walls, a ragged navy and Bone awning, junk on a railed roof, cables to the walls and warm light inside. Three screens on its back wall, a `MATCHMAKING` sign and a short `PLAY` sign hung off its corner. Its prompt says "Soon" and does nothing yet. |
 | Market | The same stall at the far end of the hall, with shelves of blank navy and Bone cards, a `MARKET` sign and a short `CARDS` sign. Its prompt opens the packs menu until the player market exists. |
 | Test Range corridor | Flooded tiled corridor off the far end of the East Hall, 16 wide and 13 tall, through a 12-wide doorway, with fluorescent ceiling lights and lift doors. The doors' prompt (hold 0.4s) takes you to the test room. |
@@ -90,4 +90,4 @@ Everything works as normal in the test room.
 ## Not built
 
 - The player market.
-- Blender props, seating, and matches.
+- Seating.
