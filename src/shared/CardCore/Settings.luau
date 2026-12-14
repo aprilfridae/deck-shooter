@@ -1,6 +1,7 @@
--- The player's settings: volumes, mouse, field of view and keys. Saved with their profile.
+-- The player's settings: Runner, volumes, mouse, field of view and keys. Saved with their profile.
 -- Keys are Enum.KeyCode or Enum.UserInputType names.
 export type Settings = {
+	Runner: string,
 	music: number,
 	game: number,
 	menu: number,
@@ -12,6 +13,8 @@ export type Settings = {
 }
 
 local Settings = {}
+
+local RUNNERS = { Standard = true, Acid = true, Ultramarine = true, Vermilion = true }
 
 -- Listed in this order on the Settings panel.
 Settings.actions = {
@@ -106,6 +109,7 @@ end
 
 function Settings.new(): Settings
 	return {
+		Runner = "Standard",
 		music = RANGES.music[3],
 		game = RANGES.game[3],
 		menu = RANGES.menu[3],
@@ -155,6 +159,9 @@ function Settings.clean(raw: any): Settings
 		if type(value) == "number" and value >= range[1] and value <= range[2] then
 			settings[field] = value
 		end
+	end
+	if type(raw.Runner) == "string" and RUNNERS[raw.Runner] then
+		settings.Runner = raw.Runner
 	end
 	settings.keys = cleanKeys(raw.keys)
 	return settings

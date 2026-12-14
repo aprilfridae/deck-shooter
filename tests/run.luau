@@ -49,6 +49,7 @@ local listed = {
 	hex_spec = true,
 	city_spec = true,
 	modelfinish_spec = true,
+	runner_spec = true,
 	flyby_spec = true,
 	settings_spec = true,
 	panelmotion_spec = true,
@@ -164,6 +165,7 @@ require("./relay_spec")
 require("./hex_spec")
 require("./city_spec")
 require("./modelfinish_spec")
+require("./runner_spec")
 require("./flyby_spec")
 require("./matchrules_spec")
 require("./matchtext_spec")

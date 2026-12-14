@@ -1,3 +1,4 @@
+local Runner = require(script.Parent.Runner)
 -- Draws every body. A soldier body (the character has the SoldierRig attribute) shows the gun poses from the
 -- pose files: GunStance picks one every frame from what every client can see, the joints ease toward it at full
 -- framerate, and HeldGuns puts the gun in its hand.
@@ -355,6 +356,7 @@ local function onCharacter(character: Model)
 		table.clear(body.shown)
 		table.clear(body.base)
 		if not body.soldier then
+			Runner.clear(character)
 			HeldGuns.remove(character)
 			BodyHands.remove(character)
 			BodyCards.remove(character)
@@ -366,6 +368,7 @@ local function onCharacter(character: Model)
 	local function drop()
 		if bodies[character] == body then
 			bodies[character] = nil
+			Runner.clear(character)
 			HeldGuns.remove(character)
 			BodyHands.remove(character)
 			BodyCards.remove(character)
@@ -1326,6 +1329,7 @@ RunService.PreRender:Connect(function()
 			local cards = body.cardPose
 			local deckView = if cards and cards.view and torso and torso:IsA("BasePart") then torso.CFrame * cards.view else nil
 			HeldGuns.show(character, body.gunName, body.poses, body.pose, visible and not cards, moves)
+			Runner.draw(character, "Body", body.player, visible)
 			BodyHands.show(character, visible, if cards then cards.pose.fingers else nil)
 			if visible and body.slideHand then
 				local velocity = body.root.AssemblyLinearVelocity

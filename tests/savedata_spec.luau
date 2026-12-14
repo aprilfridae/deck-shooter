@@ -12,6 +12,16 @@ local function withStack(key: string, n: number)
 end
 
 describe("SaveData.load", function()
+	it("loads the saved Runner and defaults older settings without losing volume", function()
+		local raw = SaveData.new()
+		raw.settings.Runner = "Ultramarine"
+		expect(SaveData.load(raw).settings.Runner).toBe("Ultramarine")
+		raw.settings = { music = 0.25 } :: any
+		local loaded = SaveData.load(raw)
+		expect(loaded.settings.Runner).toBe("Standard")
+		expect(loaded.settings.music).toBe(0.25)
+	end)
+
 	it("takes a removed card out of the deck and refills it", function()
 		local raw = SaveData.new()
 		raw.stacks["arc_mine:Field:Base"] = 3

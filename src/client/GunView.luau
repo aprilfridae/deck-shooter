@@ -1,3 +1,4 @@
+local Runner = require(script.Parent.Runner)
 -- The gun held in view, with the arms holding it. Uses the model in ReplicatedStorage.GunModels named after the gun,
 local Palette = require(game:GetService("ReplicatedStorage"):WaitForChild("Guns"):WaitForChild("Palette"))
 -- or a grey block if that model hasn't been imported.
@@ -1089,6 +1090,7 @@ function GunView.setGun(gunId: string, slot: string)
 	shownGun = gunId
 	removeSmears()
 	if view then
+		Runner.clear(view)
 		view:Destroy()
 	end
 	isSidearm = slot == "sidearm"
@@ -1833,6 +1835,7 @@ function GunView.update(
 		end
 	end
 	view.Parent = camera
+	Runner.draw(view, "Equipment", Players.LocalPlayer)
 	local pivot = view:GetPivot()
 	showFlash(camera, pivot * CFrame.new(modelShift + Vector3.new(0, barrelRise, -length / 2)))
 	ViewArms.place(camera, base)

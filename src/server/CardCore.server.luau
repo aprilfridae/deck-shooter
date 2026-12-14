@@ -153,8 +153,9 @@ remote("GetSettings", function(_, data)
 	return { ok = true, result = data.settings }
 end)
 
-remote("SetSettings", function(_, data, raw)
+remote("SetSettings", function(player, data, raw)
 	data.settings = Settings.clean(raw)
+	player:SetAttribute("Runner", data.settings.Runner)
 	return { ok = true }
 end)
 
