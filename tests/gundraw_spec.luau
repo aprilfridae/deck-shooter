@@ -21,6 +21,12 @@ local function size(pose: any): number
 end
 
 describe("GunDraw", function()
+	it("uses each actual return animation for the post-card fire lock", function()
+		expect(GunDraw.returnLength("M57", false, false)).toBe(.92)
+		expect(GunDraw.returnLength("Energy Pistol", true, false)).toBe(.82)
+		expect(GunDraw.returnLength("Longscope", false, true)).toBe(1.02)
+	end)
+
 	it("picks a draw by the kind of gun", function()
 		expect(GunDraw.kind(true, false)).toBe("pistol")
 		expect(GunDraw.kind(true, true)).toBe("pistol")

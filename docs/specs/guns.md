@@ -165,7 +165,7 @@ Added 2026-11-12, not seen in Play. River: "pull out animations for everything. 
   - Earlier tries River turned down: the whole view turning with the gun ("tilt the camera"), both hands on it throughout, a full flip, and a drop from straight above. In that last one the waiting left hand was placed in the falling gun's own turned space, which threw both arms far out in front; before the catch the hand is now placed in the hold and worked back into the gun's space (`catch` in the keyed draw).
 - **Sniper** (any other scoped gun), 1.05 seconds, in `GunDraw`: down from above the screen, a slam and bounce, and a lever cock (`GunDraw.lever`). No gun uses it now.
 - The draws are keys in `src/shared/Guns/GunDraw.luau`, joined by a smooth curve, and tested in `tests/gundraw_spec.luau`. `GunView.luau` moves the whole gun and both arms together by the pose.
-- The gun can fire during its draw. Nothing about damage or timing changed.
+- After using a card, the gun cannot fire until its return draw finishes. The client discards clicks during that animation and the server enforces the card and draw durations. Spawning and ordinary gun swaps still allow firing during the draw.
 
 
 Run `tools/rebake_hd.py` in Blender to bake optional unprinted 2048-square maps into `build/unprinted2k`. The game uses tiled materials directly and requires no new texture uploads.
