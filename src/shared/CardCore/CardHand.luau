@@ -6,7 +6,7 @@ local CardHand = {}
 function CardHand.new(): { [string]: any }
 	-- used counts the cards used so far, and turns the times the held card was changed for another. lastUsed is the
 	-- slot of the last card used, so the view can tell which card's animation to play.
-	return { slot = nil, waitForRelease = false, used = 0, turns = 0, lastUsed = nil }
+	return { slot = nil, returning = false, waitForRelease = false, used = 0, turns = 0, lastUsed = nil }
 end
 
 -- A click: uses the held card, skipping whatever is left of the animation. Returns the slot used.
@@ -16,6 +16,7 @@ function CardHand.click(hand: any): number?
 		hand.slot = nil
 		hand.lastUsed = slot
 		hand.waitForRelease = true
+		hand.returning = true
 		hand.used += 1
 	end
 	return slot
@@ -70,8 +71,17 @@ function CardHand.putAway(hand: any)
 	hand.slot = nil
 end
 
--- The gun stays quiet with a card out, and until the click that used a card is let go.
+-- GunView signals the final frame of the draw. Finishing must not release
+-- a press that started during the animation.
+function CardHand.finishReturn(hand: any)
+	hand.returning = false
+end
+
 function CardHand.blocksFire(hand: any, fireHeld: boolean): boolean
+	if hand.returning then
+		hand.waitForRelease = fireHeld
+		return true
+	end
 	if hand.slot then
 		return true
 	end

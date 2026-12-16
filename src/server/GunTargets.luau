@@ -17,6 +17,7 @@ export type Target = {
 	history: History.History,
 	shape: Hitbox.Shape,
 	health: number,
+	cardReturnUntil: number?,
 	shield: { hp: number, onBreak: () -> () }?,
 	-- Split's double: shot like anyone, but glitches away instead of dying, pays nothing and is in no kill feed.
 	decoy: boolean?,

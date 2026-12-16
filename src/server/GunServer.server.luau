@@ -167,6 +167,10 @@ local function onFire(player: Player, raw: any)
 		return
 	end
 	local now = workspace:GetServerTimeNow()
+	-- Ignore input during card use and the return draw, before consuming ammo.
+	if shooter.cardReturnUntil and now < shooter.cardReturnUntil then
+		return
+	end
 	local shot = ShotRequest.parse(raw, now)
 	if not shot then
 		return

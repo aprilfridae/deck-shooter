@@ -16,6 +16,7 @@ local ArmClips = require(ReplicatedStorage.Guns.ArmClips)
 local CardFlourish = require(ReplicatedStorage.Guns.CardFlourish)
 local GunConfig = require(ReplicatedStorage.Guns.GunConfig)
 local GunDraw = require(ReplicatedStorage:WaitForChild("Guns"):WaitForChild("GunDraw"))
+local CardHand = require(ReplicatedStorage.CardCore.CardHand)
 local CardInHand = require(script.Parent.CardInHand)
 local CardMoveFx = require(script.Parent.CardMoveFx)
 local CardView = require(script.Parent.CardView)
@@ -372,7 +373,7 @@ local RELOADS: { [string]: any } = {
 local CATCH_CLOSE = 0.1
 local KEYED_DRAWS: { [string]: any } = {
 	Longscope = {
-		length = 1.02,
+		length = GunDraw.returnLength("Longscope", false, true),
 		catch = 0.42,
 		lever = { { 0.58, 0 }, { 0.66, 1 }, { 0.72, 1 }, { 0.8, 0 } },
 		keys = {
@@ -1317,11 +1318,16 @@ local function showCard(camera: Camera, cardOut: boolean, cardSway: CFrame): boo
 	if cardOut and crushAt then
 		cardAt, crushAt = nil, nil -- another card came out mid-crush
 	end
+	-- The draw and use inputs can arrive between two rendered frames.
+	if not cardAt and CardInHand.returning and CardInHand.used ~= cardUsed then
+		cardAt = now
+	end
 	if not cardOut then
 		if not cardAt then
 			return false
 		end
 		if not crushAt and CardInHand.used ~= cardUsed then
+			cardUsed = CardInHand.used
 			crushAt = now
 			local used = CardInHand.lastUsed
 			local id = if used then Players.LocalPlayer:GetAttribute(`Ability{used}Id`) else nil
@@ -1516,6 +1522,7 @@ function GunView.update(
 		local since = os.clock() - drawAt
 		if since >= (if keyedDraw then keyedDraw.length else GunDraw.length(kind)) then
 			drawAt = nil
+			CardHand.finishReturn(CardInHand)
 		elseif keyedDraw then
 			keyedDrawAt = since -- the gun and hands are moved below, as in a keyed reload
 		else
@@ -1857,6 +1864,13 @@ function GunView.update(
 	elseif smearShown then
 		hideSmears()
 	end
+end
+
+-- hide() also runs every frame in third person. Reset only on leaving combat.
+function GunView.resetCard()
+	cardAt, crushAt = nil, nil
+	cardUsed = CardInHand.used
+	CardHand.finishReturn(CardInHand)
 end
 
 function GunView.hide()

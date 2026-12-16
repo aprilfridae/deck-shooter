@@ -71,7 +71,7 @@ All 10 are in set `set_01`. Stats are listed Field / Redline / Prototype.
 
 - Key 3 (the default, `slot1`) pulls the cards out, starting on the first ready card, and puts them away again. With a card out, right click (the aim key) turns to the next ready card, round and round (`CardHand.cycle`). Keys 4 and 5 still go straight to the cards in slots 2 and 3 if they're ready.
 - Each turn skips what's left of the flourish and plays a flip (`CardFlourish.turn`): the left thumb flips the deck's next card across and it lands face up, showing the new card, on top of the ones the right hand already holds. Using a card crushes the top one and the rest go back to the deck.
-- Left click uses the held card. The gun can't fire while a card is out, or until that click is released. A click a card took is forgotten by the gun (it used to fire one shot as soon as the gun came back, found 2026-11-17).
+- Left click uses the held card. The gun can't fire while a card is out, or until that click is released. After using any card, firing stays blocked until the gun finishes coming back up. A press during that time is discarded and must be released. A click a card took is forgotten by the gun (it used to fire one shot as soon as the gun came back, found 2026-11-17).
 - Cards are put away when you swap guns and in the Outpost.
 - A cooldown starts when the card is used, even while its effect runs.
 - Every card comes back ready on each spawn. Matches will reset them each round instead (see `matches.md`). Effects end at death.

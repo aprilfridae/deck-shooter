@@ -12,6 +12,8 @@ local Config = require(CardCore:WaitForChild("Config"))
 local Deck = require(CardCore:WaitForChild("Deck"))
 local Tier = require(CardCore:WaitForChild("Tier"))
 local Zones = require(ReplicatedStorage:WaitForChild("Guns"):WaitForChild("Zones"))
+local GunDraw = require(ReplicatedStorage.Guns.GunDraw)
+local Weapon = require(ReplicatedStorage.Guns.Weapon)
 local CardFlourish = require(ReplicatedStorage:WaitForChild("Guns"):WaitForChild("CardFlourish"))
 local CardWalls = require(script.Parent.CardWalls)
 local Decoys = require(script.Parent.Decoys)
@@ -664,6 +666,13 @@ local function onUse(player: Player, raw: any, rawAim: any)
 	end
 	local aim = if typeof(rawAim) == "Vector3" then CardAim.direction(rawAim.X, rawAim.Y, rawAim.Z) else nil
 	local result = handler(player, target, slot, aim)
+	-- The client plays the card and then redraws the held gun, even on a miss.
+	local loadout = loadouts[player]
+	if result ~= false and loadout then
+		local gun = Weapon.active(loadout).gun
+		local draw = GunDraw.returnLength(gun.name, loadout.active == "sidearm", gun.aimFov ~= nil)
+		target.cardReturnUntil = now + CardFlourish.useLength(slot.cardId) + draw
+	end
 	if result == MISS then
 		Ability.spendMiss(slot, now)
 		publish(player)

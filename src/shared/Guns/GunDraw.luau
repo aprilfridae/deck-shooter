@@ -157,6 +157,12 @@ function GunDraw.length(kind: string): number
 	return if keys then keys[#keys].at else 0
 end
 
+-- Longscope has a keyed draw instead of the generic scoped pose.
+function GunDraw.returnLength(name: string, sidearm: boolean, scoped: boolean): number
+	if name == "Longscope" then return 1.02 end
+	return GunDraw.length(GunDraw.kind(sidearm, scoped))
+end
+
 -- A smooth curve through four values, a share of the way from the second to the third.
 local function curve(before: number, from: number, to: number, after: number, share: number): number
 	local squared, cubed = share * share, share * share * share
